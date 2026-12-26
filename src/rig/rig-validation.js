@@ -58,23 +58,28 @@ export function validateSkinGeometry(geometry, boneCount) {
   if (!Number.isInteger(boneCount) || boneCount < 1) {
     throw new Error('Bone count must be a positive integer');
   }
-  if (!geometry || typeof geometry.getAttribute !== 'function' ||
-      typeof geometry.normalizeSkinWeights !== 'function') {
-    throw new TypeError('Skinned geometry must be a BufferGeometry with skin attributes');
+  if (!geometry || typeof geometry.getAttribute !== 'function') {
+    throw new TypeError('Skinned geometry must be a BufferGeometry');
   }
 
   const indices = geometry.getAttribute('skinIndex');
   const weights = geometry.getAttribute('skinWeight');
   if (!indices || !weights) throw new Error('Skinned geometry requires skinIndex and skinWeight attributes');
   if (indices.itemSize !== 4 || weights.itemSize !== 4 ||
-      indices.count !== weights.count ||
+      indices.count < 1 || indices.count !== weights.count ||
       typeof indices.getComponent !== 'function' ||
-      typeof weights.getComponent !== 'function') {
-    throw new Error('Skin attributes must be matching four-component vertex attributes');
+      typeof weights.getComponent !== 'function' ||
+      typeof weights.setComponent !== 'function') {
+    throw new Error('Skin attributes must be matching, writable four-component vertex attributes');
   }
+  if (indices.normalized) throw new Error('Skin indices must use unnormalized integer values');
 
+  // Three.js normalizeSkinWeights() uses Euclidean vector normalization.
+  // Linear blend skinning requires weights whose arithmetic sum is 1 instead.
+  // Normalize each vertex explicitly by its sum to preserve that invariant.
   for (let vertex = 0; vertex < indices.count; vertex++) {
     let totalWeight = 0;
+    const vertexWeights = [];
     for (let component = 0; component < 4; component++) {
       const index = indices.getComponent(vertex, component);
       const weight = weights.getComponent(vertex, component);
@@ -84,13 +89,16 @@ export function validateSkinGeometry(geometry, boneCount) {
       if (!Number.isFinite(weight) || weight < 0) {
         throw new Error(`Skin weight must be finite and non-negative at vertex ${vertex}`);
       }
+      vertexWeights.push(weight);
       totalWeight += weight;
     }
     if (!Number.isFinite(totalWeight) || totalWeight <= 1e-6) {
       throw new Error(`Vertex ${vertex} has no bone influence`);
     }
+    for (let component = 0; component < 4; component++) {
+      weights.setComponent(vertex, component, vertexWeights[component] / totalWeight);
+    }
   }
-
-  geometry.normalizeSkinWeights();
+  weights.needsUpdate = true;
   return true;
 }
