@@ -89,3 +89,30 @@ test('rejects negative, non-finite, and zero-sum skin weights', () => {
   assert.throws(() => validateSkinGeometry(geometry([[0, 0, 0, 0]], [[0, 0, 0, 0]]), 1), /no bone influence/);
   assert.throws(() => validateSkinGeometry(geometry([[0, 0, 0, 0]], [[NaN, 0, 0, 0]]), 1), /non-negative/);
 });
+
+import { validateCharacterArtManifest } from '../scripts/validate-character-art.mjs';
+
+test('registered Myriam art manifest satisfies the exact export contract', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../data/characters/myriam/art-manifest.json', import.meta.url)));
+  const rig = JSON.parse(readFileSync(new URL('../data/characters/myriam/rig.json', import.meta.url)));
+  assert.deepEqual(validateCharacterArtManifest(manifest, rig), []);
+});
+
+test('art manifest rejects non-RGBA and non-8-bit export settings', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../data/characters/myriam/art-manifest.json', import.meta.url)));
+  const rig = JSON.parse(readFileSync(new URL('../data/characters/myriam/rig.json', import.meta.url)));
+  manifest.export.colorMode = 'grayscale-alpha';
+  manifest.export.bitDepth = 16;
+  const errors = validateCharacterArtManifest(manifest, rig);
+  assert.ok(errors.some(error => error.includes('8-bit RGBA')));
+});
+
+test('art manifest rejects missing layer registrations and unknown bones', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../data/characters/myriam/art-manifest.json', import.meta.url)));
+  const rig = JSON.parse(readFileSync(new URL('../data/characters/myriam/rig.json', import.meta.url)));
+  manifest.layers.pop();
+  manifest.layers[0].bone = 'missing_bone';
+  const errors = validateCharacterArtManifest(manifest, rig);
+  assert.ok(errors.some(error => error.includes('exactly 52')));
+  assert.ok(errors.some(error => error.includes('unknown bone')));
+});
