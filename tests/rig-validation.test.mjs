@@ -11,16 +11,23 @@ const validRig = () => ({
   ]
 });
 
-function geometry(indices, weights) {
-  const attribute = values => ({
+function geometry(indices, weights, options = {}) {
+  const makeAttribute = (values, normalized = false) => ({
     itemSize: 4,
     count: values.length,
-    getComponent(vertex, component) { return values[vertex][component]; }
+    normalized,
+    getComponent(vertex, component) { return values[vertex][component]; },
+    setComponent(vertex, component, value) { values[vertex][component] = value; },
+    get values() { return values; }
   });
+  const indexAttribute = makeAttribute(indices, options.normalizedIndices ?? false);
+  const weightAttribute = makeAttribute(weights);
   return {
-    normalized: false,
-    getAttribute(name) { return name === 'skinIndex' ? attribute(indices) : name === 'skinWeight' ? attribute(weights) : null; },
-    normalizeSkinWeights() { this.normalized = true; }
+    getAttribute(name) {
+      return name === 'skinIndex' ? indexAttribute : name === 'skinWeight' ? weightAttribute : null;
+    },
+    indexAttribute,
+    weightAttribute
   };
 }
 
@@ -53,10 +60,23 @@ test('rejects malformed bone positions', () => {
   assert.throws(() => validateRigDefinition(rig), /Invalid local position/);
 });
 
-test('accepts valid four-influence skin data and normalizes it', () => {
+test('normalizes skin weights by arithmetic sum for linear blend skinning', () => {
   const mesh = geometry([[0, 1, 0, 0]], [[0.25, 0.25, 0, 0]]);
   assert.equal(validateSkinGeometry(mesh, 2), true);
-  assert.equal(mesh.normalized, true);
+  assert.deepEqual(mesh.weightAttribute.values[0], [0.5, 0.5, 0, 0]);
+  assert.equal(mesh.weightAttribute.needsUpdate, true);
+});
+
+test('does not use Three.js Euclidean normalizeSkinWeights shortcut', () => {
+  const mesh = geometry([[0, 1, 0, 0]], [[0.2, 0.2, 0, 0]]);
+  validateSkinGeometry(mesh, 2);
+  const sum = mesh.weightAttribute.values[0].reduce((total, weight) => total + weight, 0);
+  assert.equal(sum, 1);
+});
+
+test('rejects normalized bone-index attributes', () => {
+  const mesh = geometry([[0, 1, 0, 0]], [[1, 0, 0, 0]], { normalizedIndices: true });
+  assert.throws(() => validateSkinGeometry(mesh, 2), /unnormalized integer values/);
 });
 
 test('rejects fractional and out-of-range bone indices', () => {
