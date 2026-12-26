@@ -89,4 +89,4 @@ The machine-readable layer contract is `data/characters/myriam/art-manifest.json
 - `npm run check` validates JavaScript syntax, the skeletal/runtime contract, the art manifest, and existing viewer checks. It does not pretend missing artwork exists.
 - `npm run check:art` performs strict export validation. It fails until every required layer PNG exists under `assets/characters/myriam/layers/`, has the canonical canvas size, and contains an explicit alpha channel.
 
-The manifest currently defines 51 required layers. This is an art-production contract, not a claim that those images have already been painted or weighted.
+The manifest currently defines 52 required layers. This is an art-production contract, not a claim that those images have already been painted or weighted.
