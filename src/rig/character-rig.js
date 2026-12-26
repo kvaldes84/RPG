@@ -8,6 +8,7 @@ export function createCharacterRig(definition) {
   const root = new THREE.Group();
   root.name = definition.name || 'CharacterRig';
   const bones = new Map();
+
   for (const spec of definition.bones) {
     const bone = new THREE.Bone();
     bone.name = spec.name;
@@ -17,10 +18,12 @@ export function createCharacterRig(definition) {
     if (!parent) throw new Error(`Bone parent must precede child: ${spec.name} -> ${spec.parent}`);
     parent.add(bone);
   }
+
   root.updateMatrixWorld(true);
   const skeleton = new THREE.Skeleton([...bones.values()]);
   skeleton.calculateInverses();
   const mixer = new THREE.AnimationMixer(root);
+
   return {
     root, bones, skeleton, mixer, clips: new Map(),
     attach(name, object, options = {}) {
@@ -37,8 +40,14 @@ export function createCharacterRig(definition) {
       const mesh = new THREE.SkinnedMesh(geometry, material);
       mesh.name = name;
       mesh.frustumCulled = options.frustumCulled ?? true;
-      mesh.bind(skeleton);
+
+      // Bind only after the mesh is parented and the complete hierarchy has
+      // current world matrices. This keeps inverse bind matrices correct when
+      // the character root has a non-identity transform.
       root.add(mesh);
+      root.updateMatrixWorld(true);
+      mesh.bind(skeleton);
+      skeleton.update();
       return mesh;
     },
     addClip(clip) {
