@@ -41,7 +41,7 @@ export function validateCharacterArtManifest(manifest, rig) {
     orders.add(layer.drawOrder);
     if (layer.required !== true) fail(`Layer ${layer.id} must be marked required until an explicit variant system exists.`);
     if (typeof layer.file === 'string' &&
-        (layer.file.startsWith('/') || layer.file.includes('\\\\') || layer.file.split('/').includes('..'))) {
+        (layer.file.startsWith('/') || layer.file.includes(String.fromCharCode(92)) || layer.file.split('/').includes('..'))) {
       fail(`Unsafe asset path for ${layer.id}.`);
     }
   }
