@@ -7,7 +7,11 @@ const C = {
   orange: 0xc4581f, leather: 0x8b5a2b, boot: 0x5a3420, copper: 0xc97b4a,
   outline: 0x3b1a14, shadow: 0x6e1e1a
 };
-const toonRampData = new Uint8Array([48,48,48,255, 112,112,112,255, 188,188,188,255, 255,255,255,255]);\nconst toonRamp = new THREE.DataTexture(toonRampData,4,1,THREE.RGBAFormat);\ntoonRamp.magFilter=THREE.NearestFilter;toonRamp.minFilter=THREE.NearestFilter;toonRamp.generateMipmaps=false;toonRamp.needsUpdate=true;\nconst mat = (color, roughness=.78, extra={}) => new THREE.MeshToonMaterial({color, gradientMap:toonRamp, ...extra});\nconst metalMat = (color,roughness=.32,metalness=.65)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const toonRampData = new Uint8Array([48,48,48,255, 112,112,112,255, 188,188,188,255, 255,255,255,255]);
+const toonRamp = new THREE.DataTexture(toonRampData,4,1,THREE.RGBAFormat);
+toonRamp.magFilter=THREE.NearestFilter;toonRamp.minFilter=THREE.NearestFilter;toonRamp.generateMipmaps=false;toonRamp.needsUpdate=true;
+const mat = (color, roughness=.78, extra={}) => new THREE.MeshToonMaterial({color, gradientMap:toonRamp, ...extra});
+const metalMat = (color,roughness=.32,metalness=.65)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const M = {
   skin:mat(C.skin), skinShade:mat(C.skinShadow), hair:mat(C.hair,.62), hairDark:mat(C.hairDark,.7),
   hairGold:mat(C.hairGold,.6), horn:mat(C.horn,.34), hornTip:mat(C.hornTip,.38),
@@ -32,7 +36,8 @@ function dagger(parent,x,z){const g=new THREE.Group();g.name=x<0?'Left sheathed 
   const handle=mesh(new THREE.CylinderGeometry(.018,.022,.13,10),M.red,'Wrapped grip',g);handle.position.y=.19;
   sphere(g,'Dove wing pommel',[0,.27,0],[.035,.045,.025],M.gold,12);
   const guard=mesh(new THREE.TorusGeometry(.045,.009,7,18),M.gold,'Scallop guard',g);guard.position.y=.12;guard.rotation.x=Math.PI/2;
-  const bladeShape=new THREE.Shape();bladeShape.moveTo(-.018,0);bladeShape.quadraticCurveTo(-.06,.09,-.035,.23);bladeShape.quadraticCurveTo(0,.3,.038,.23);bladeShape.quadraticCurveTo(.055,.11,.018,0);bladeShape.lineTo(-.018,0);\n  const blade=mesh(new THREE.ShapeGeometry(bladeShape),M.copper,'Copper steel leaf blade',g);blade.position.set(0,.26,.006);blade.scale.set(.75,1,.7);
+  const bladeShape=new THREE.Shape();bladeShape.moveTo(-.018,0);bladeShape.quadraticCurveTo(-.06,.09,-.035,.23);bladeShape.quadraticCurveTo(0,.3,.038,.23);bladeShape.quadraticCurveTo(.055,.11,.018,0);bladeShape.lineTo(-.018,0);
+  const blade=mesh(new THREE.ShapeGeometry(bladeShape),M.copper,'Copper steel leaf blade',g);blade.position.set(0,.26,.006);blade.scale.set(.75,1,.7);
   g.userData.weaponParts=[sheath,handle,blade,guard];return g;
 }
 function createMyriam(){
