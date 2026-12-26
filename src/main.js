@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {createMyriam} from './character.js';\nimport {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
+import {createMyriam} from './character.js';
+import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 
 const viewport=document.getElementById('viewport');
 const loading=document.getElementById('loading');
@@ -9,6 +10,7 @@ scene.background=new THREE.Color(0x241c23);
 scene.fog=new THREE.Fog(0x241c23,5.5,11);
 const camera=new THREE.PerspectiveCamera(32,1,.1,40);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+const outlineEffect = new OutlineEffect(renderer);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
