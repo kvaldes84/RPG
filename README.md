@@ -1,46 +1,39 @@
-# RPG — Myriam Sheltear Character Viewer
+# RPG — Myriam Sheltear 2.5D Character Viewer
 
-A browser-based character development workspace for the RPG project. The first scene presents Myriam Sheltear, the first-year Fire Rogue, as an inspectable 3D construction.
+A browser-based character presentation for the RPG project. The active viewer uses hand-painted anime character artwork on a depth-shaped, alpha-cutout mesh in a real-time Three.js stage.
 
-## Current implementation
+## Current presentation architecture
 
-- Three.js 0.180 browser viewer with no build step.
-- Responsive desktop/mobile layout.
-- Pointer/touch orbit, wheel zoom, front/right-side/back/three-quarter camera presets.
-- Lighting preset toggle, wireframe inspection and semantic component visibility controls.
-- Character construction organized into named semantic groups and named body pivots.
-- Palette values retained from the character brief.
-- Character dimensions are authored against a 1.57 m target and scaled to the requested 7.5-head proportion.
+- Three.js 0.180 with no build step.
+- Hand-painted character illustration rendered as a transparent WebP texture.
+- Subdivided plane with shallow face, torso, and silhouette depth relief.
+- Dark backing silhouette for a restrained edge/parallax cue.
+- Camera orbit deliberately constrained to the front hemisphere because the current source artwork is a single front/three-quarter illustration.
+- Front, three-quarter, and portrait camera presets.
+- Idle sway, depth toggle, stage toggle, ground shadow toggle, and alternate lighting.
+- Responsive desktop and mobile viewer with drag orbit, wheel zoom, and touch pinch zoom.
 
-**Production status:** the current procedural geometry is a visual blockout, not the final high-fidelity sculpted character. The named pivots and component groups are an organizational foundation, not a completed deformation rig. Final production acceptance requires refined anatomy and facial sculpting, clean retopology, UVs, authored textures, true skeletal skinning, deformation tests, and a validated GLB export. Do not describe this blockout as a finished AAA model.
+## Required art asset
+
+Place the generated character image at:
+
+    assets/myriam-base.webp
+
+The viewer handles a missing image gracefully and displays an upload instruction. The artwork is supplied separately as an optimized transparent WebP.
+
+## Important production boundary
+
+This is a 2.5D presentation prototype, not yet a fully rigged cutout puppet. The current art is one composite illustration. It has a curved depth mesh and camera parallax, but independent skeletal animation requires separately painted and registered layers (rear hair, torso, upper/lower arms, hands, pelvis, skirt panels, upper/lower legs, tail segments, scarf tails, and weapons), with overlap/occlusion masks and a 2D bone rig. Do not describe the composite image as independently animated or as a 3D model with real rear/side geometry.
+
+## Next production stages
+
+1. Lock the approved front/three-quarter character artwork and color palette.
+2. Produce clean registered cutout layers with overlap margins and transparent alpha.
+3. Rig a 2D bone hierarchy with deformation meshes for hair, tail, scarf, skirt, and limbs.
+4. Author idle, breathing, blink, expression, combat, hit, and victory animation clips.
+5. Add optional 3D stage/environment and combat camera integration.
+6. Validate mobile performance, alpha edges, texture resolution, and animation deformation.
 
 ## Run locally
 
-Open index.html through a local static web server (ES modules are not supported by all browsers from file:// URLs). For example:
-
-```bash
-python -m http.server 8000
-```
-
-Then visit http://localhost:8000.
-
-The viewer imports Three.js from jsDelivr using an import map; an internet connection is required.
-
-## Deployment
-
-The GitHub Actions workflow in .github/workflows/pages.yml publishes the static site to GitHub Pages after pushes to main. In repository Settings → Pages, select GitHub Actions as the build and deployment source if it is not already selected.
-
-## Character accuracy rules
-
-The supplied character brief is the canonical source for identity, proportions, silhouette, colors, costume, weapons and expression. Changes that materially alter those design decisions require approval. The reference sheet is a visual guide; it must not override explicit written specifications where the sheet is inconsistent.
-
-## Planned asset pipeline
-
-1. Lock orthographic references and measurement landmarks.
-2. Refine body and facial sculpt against the references.
-3. Build separate hair, horns, tail, clothing and weapon assets.
-4. Retopologize for deformation and create UVs.
-5. Author controlled stylized materials and texture maps.
-6. Rig and test skinning, facial controls and secondary motion.
-7. Export and validate GLB/glTF.
-8. Replace the procedural blockout in this viewer without changing the viewer contract.
+Serve this folder with any static web server. The viewer imports Three.js from jsDelivr, so an internet connection is required.

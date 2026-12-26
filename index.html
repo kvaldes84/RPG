@@ -1,82 +1,74 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171318">
-  <meta name="description" content="Myriam Sheltear — stylized RPG character model viewer.">
-  <title>Myriam Sheltear | Character Viewer</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171318">
+<meta name="description" content="Myriam Sheltear — 2.5D anime character viewer.">
+<title>Myriam Sheltear | 2.5D Character Viewer</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="RPG character viewer home"><span class="brand-mark">R</span><span>RPG <i>/ CHARACTER LAB</i></span></a>
-      <div class="top-meta"><span class="status-dot"></span> CHARACTER PREVIEW <span class="meta-divider">/</span> BUILD 001</div>
-    </header>
-    <section class="workspace">
-      <aside class="identity-panel">
-        <p class="eyebrow">CHARACTER 001 · FIRE ROGUE</p>
-        <h1>Myriam<br><em>Sheltear</em></h1>
-        <p class="intro">First-year student of the Fire Rogue class. Quick-witted, tenacious, and still learning to recognize her own worth.</p>
-        <div class="tags"><span>DEMON</span><span>ATTACKER</span><span>FIRE</span><span>NEUTRAL</span></div>
-        <div class="rule"></div>
-        <div class="stat-row"><span>HEIGHT</span><b>157 cm</b></div>
-        <div class="stat-row"><span>RARITY</span><b>SSR · DESIGN TARGET</b></div>
-        <div class="stat-row"><span>WEAPON</span><b>PAIRED DAGGERS</b></div>
-        <div class="palette-block">
-          <p class="eyebrow">SIGNATURE PALETTE</p>
-          <div class="swatches"><i style="--sw:#B3261E"></i><i style="--sw:#8E1B17"></i><i style="--sw:#F4E6CF"></i><i style="--sw:#E8A83A"></i><i style="--sw:#C4581F"></i><i style="--sw:#A82A1E"></i></div>
-          <p class="palette-caption">CRIMSON · CREAM · VENUS GOLD · EMBER</p>
-        </div>
-        <div class="panel-foot"><span class="live-mark"></span> INTERACTIVE MODEL PREVIEW</div>
-      </aside>
-      <section class="viewer-panel" aria-label="3D character viewer">
-        <div id="viewport" class="viewport">
-          <div class="viewport-top"><span>MYRIAM / BASE FORM</span><span id="view-label">FRONT VIEW</span></div>
-          <div class="loading" id="loading"><span class="loader"></span><span>ASSEMBLING CHARACTER</span></div>
-          <div class="hint">DRAG TO ROTATE <b>·</b> SCROLL TO ZOOM</div>
-          <div class="axis-mark">Y<br><span>↑</span></div>
-        </div>
-        <div class="viewer-controls">
-          <div class="view-buttons" role="group" aria-label="Camera views">
-            <button data-view="front" class="view-btn active">FRONT</button>
-            <button data-view="side" class="view-btn">SIDE</button>
-            <button data-view="back" class="view-btn">BACK</button>
-            <button data-view="threeq" class="view-btn">¾ VIEW</button>
-          </div>
-          <div class="tool-buttons">
-            <button id="wire-btn" class="tool-btn" aria-pressed="false">WIRE</button>
-            <button id="light-btn" class="tool-btn" aria-pressed="false">LIGHT</button>
-            <button id="reset-btn" class="icon-btn" aria-label="Reset camera" title="Reset camera">↺</button>
-          </div>
-        </div>
-      </section>
-      <aside class="detail-panel">
-        <div class="detail-head"><p class="eyebrow">MODEL INSPECTION</p><span class="build-number">001</span></div>
-        <h2>Components</h2>
-        <p class="detail-copy">Toggle visual groups to inspect the character construction.</p>
-        <div class="component-list">
-          <label><input type="checkbox" data-part="hair" checked><span class="check"></span><span>Hair & horns</span></label>
-          <label><input type="checkbox" data-part="outfit" checked><span class="check"></span><span>Academy uniform</span></label>
-          <label><input type="checkbox" data-part="armor" checked><span class="check"></span><span>Armor & bracers</span></label>
-          <label><input type="checkbox" data-part="weapons" checked><span class="check"></span><span>Paired daggers</span></label>
-          <label><input type="checkbox" data-part="tail" checked><span class="check"></span><span>Demon tail</span></label>
-          <label><input type="checkbox" data-part="scarf" checked><span class="check"></span><span>Waist scarf</span></label>
-        </div>
-        <div class="rule"></div>
-        <p class="eyebrow">DESIGN NOTES</p>
-        <div class="note"><span>01</span><p>Asymmetric right pauldron and left hip pouch preserve the intended silhouette.</p></div>
-        <div class="note"><span>02</span><p>Warm cel-shaded palette; no baked flames, aura, smoke, or neon effects.</p></div>
-        <div class="note"><span>03</span><p>Separate named component groups provide a foundation for later rigging and equipment variants.</p></div>
-        <div class="panel-foot">REFERENCE-DRIVEN · BASE FORM</div>
-      </aside>
-    </section>
-    <footer class="footer"><span>MYRIAM SHELTEAR</span><span>RPG CHARACTER PIPELINE <b>·</b> PROTOTYPE VIEWER</span><span>THREE.JS / WEBGL</span></footer>
-  </main>
-  <script type="module" src="./src/main.js"></script>
+<main class="app-shell">
+<header class="topbar">
+<a class="brand" href="./"><span class="brand-mark">R</span><span>RPG <i>/ CHARACTER STUDIO</i></span></a>
+<div class="top-meta"><span class="status-dot"></span> 2.5D CHARACTER PRESENTATION <span class="meta-divider">/</span> MYRIAM 001</div>
+</header>
+<section class="workspace">
+<aside class="identity-panel">
+<p class="eyebrow">CHARACTER 001 · FIRE ROGUE</p>
+<h1>Myriam<br><em>Sheltear</em></h1>
+<p class="intro">A layered anime-art character presentation. The artwork is displayed as a depth-shaped cutout in a lit 3D stage.</p>
+<div class="tags"><span>DEMON</span><span>ATTACKER</span><span>FIRE</span></div>
+<div class="rule"></div>
+<div class="stat-row"><span>HEIGHT</span><b>157 cm</b></div>
+<div class="stat-row"><span>CLASS</span><b>FIRE ROGUE</b></div>
+<div class="stat-row"><span>WEAPON</span><b>PAIRED DAGGERS</b></div>
+<div class="palette-block"><p class="eyebrow">SIGNATURE PALETTE</p><div class="swatches"><i style="--sw:#B3261E"></i><i style="--sw:#8E1B17"></i><i style="--sw:#F4E6CF"></i><i style="--sw:#E8A83A"></i><i style="--sw:#C4581F"></i><i style="--sw:#A82A1E"></i></div><p class="palette-caption">CRIMSON · CREAM · VENUS GOLD · EMBER</p></div>
+<div class="panel-foot"><span class="live-mark"></span> PAINTED ART / DEPTH RELIEF</div>
+</aside>
+<section class="viewer-panel" aria-label="2.5D character viewer">
+<div id="viewport" class="viewport">
+<div class="viewport-top"><span>MYRIAM / BASE FORM</span><span id="view-label">FRONT PRESENTATION</span></div>
+<div class="loading" id="loading"><span class="loader"></span><span>LOADING CHARACTER ART</span></div>
+<div id="asset-warning" class="asset-warning" hidden>Character artwork is not in the repository yet.<br>Upload <b>assets/myriam-base.webp</b> to activate the model.</div>
+<div class="hint">DRAG TO ROTATE · PINCH OR SCROLL TO ZOOM</div>
+<div class="axis-mark">DEPTH<br><span>↗</span></div>
+</div>
+<div class="viewer-controls">
+<div class="view-buttons" role="group" aria-label="Camera views">
+<button data-view="front" class="view-btn active">FRONT</button>
+<button data-view="threeq" class="view-btn">3/4</button>
+<button data-view="portrait" class="view-btn">PORTRAIT</button>
+</div>
+<div class="tool-buttons">
+<button id="depth-btn" class="tool-btn" aria-pressed="true">DEPTH</button>
+<button id="idle-btn" class="tool-btn" aria-pressed="true">IDLE</button>
+<button id="light-btn" class="tool-btn" aria-pressed="false">LIGHT</button>
+<button id="reset-btn" class="icon-btn" aria-label="Reset camera" title="Reset camera">↺</button>
+</div>
+</div>
+</section>
+<aside class="detail-panel">
+<div class="detail-head"><p class="eyebrow">PRESENTATION SYSTEM</p><span class="build-number">002</span></div>
+<h2>Character Layers</h2>
+<p class="detail-copy">The first art pass is presented as a curved, alpha-cutout relief. Camera rotation is deliberately limited to angles supported by this single illustration.</p>
+<div class="component-list">
+<label><input type="checkbox" id="edge-toggle" checked><span class="check"></span><span>Silhouette depth edge</span></label>
+<label><input type="checkbox" id="stage-toggle" checked><span class="check"></span><span>Stage and floor</span></label>
+<label><input type="checkbox" id="shadow-toggle" checked><span class="check"></span><span>Ground shadow</span></label>
+</div>
+<div class="rule"></div>
+<p class="eyebrow">PIPELINE NOTES</p>
+<div class="note"><span>01</span><p>Hand-painted character art replaces the earlier procedural primitive model.</p></div>
+<div class="note"><span>02</span><p>Depth-shaped mesh and a backing silhouette add controlled parallax under camera movement.</p></div>
+<div class="note"><span>03</span><p>True skeletal cutout animation requires separately authored body, hair, clothing, tail, and weapon layers; this single-art pass does not claim that rig yet.</p></div>
+<div class="panel-foot">2.5D ART PROTOTYPE · LAYER-RIG READY PIPELINE</div>
+</aside>
+</section>
+<footer class="footer"><span>MYRIAM SHELTEAR</span><span>RPG CHARACTER PIPELINE <b>·</b> 2.5D PRESENTATION</span><span>THREE.JS / WEBGL</span></footer>
+</main>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
