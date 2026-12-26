@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createMyriam} from './character.js';
+import {createMyriam} from './character.js';\nimport {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 
 const viewport=document.getElementById('viewport');
 const loading=document.getElementById('loading');
@@ -53,7 +53,7 @@ document.getElementById('wire-btn').addEventListener('click',e=>{wire=!wire;e.cu
 document.getElementById('light-btn').addEventListener('click',e=>{altLight=!altLight;e.currentTarget.setAttribute('aria-pressed',String(altLight));key.intensity=altLight?1.45:3.3;fill.intensity=altLight?2.3:1.25;rim.intensity=altLight?1.0:2.2;});
 document.getElementById('reset-btn').addEventListener('click',()=>{radius=4.25;turntable.rotation.y=0;setView('front');});
 const clock=new THREE.Clock();
-function render(){requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.05);renderer.render(scene,camera);}
+function render(){requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.05);outlineEffect.render(scene,camera);}
 render();
 loading.classList.add('hidden');
 setTimeout(()=>loading.remove(),500);
