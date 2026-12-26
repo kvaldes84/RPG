@@ -69,3 +69,24 @@ Spine is a mature commercial option, but it is not a dependency because this pro
 ## Production honesty
 
 The current viewer still displays one composite image when that asset is supplied. This stage adds the reusable skeletal runtime and character rig contract. Myriam is not animation-ready until separated artwork, weighted meshes, expressions, and tested animation clips exist.
+
+
+## Registered art manifest and export validation
+
+The machine-readable layer contract is `data/characters/myriam/art-manifest.json`. It defines every required independent part, stable layer ID, target bone, deformation/rigid-attachment type, deterministic draw order, and export path. It is the source used by the validator; do not rename IDs casually because the runtime/exporter will depend on them.
+
+### Krita authoring rules
+
+- Create one master Krita document at 2048 × 3072 px, transparent background, in the symmetric A-pose. Keep every component in its own named layer/group matching the manifest ID.
+- Each exported component PNG must retain the exact full-canvas dimensions and origin. Never crop individual exports to their visible bounds; registration must remain pixel-identical.
+- Export 8-bit RGBA PNG with straight (not premultiplied) alpha. Keep editable source layers in the Krita document; PNGs are runtime exports, not the source of truth.
+- Paint anatomy and garment/secondary-art overlap under neighboring parts. A layer must not terminate exactly at a joint or occlusion boundary.
+- Rigid objects (horns, armor, bracers, boots, belt hardware, daggers, ornaments) remain separate and attach to their named bone. Bendable areas are authored for mesh deformation and corrective shapes.
+- Face elements remain independently editable. Eye/lid/brow/mouth expression variants will be added as named assets after the neutral face passes registration review.
+
+### Validation commands
+
+- `npm run check` validates JavaScript syntax, the skeletal/runtime contract, the art manifest, and existing viewer checks. It does not pretend missing artwork exists.
+- `npm run check:art` performs strict export validation. It fails until every required layer PNG exists under `assets/characters/myriam/layers/`, has the canonical canvas size, and contains an explicit alpha channel.
+
+The manifest currently defines 51 required layers. This is an art-production contract, not a claim that those images have already been painted or weighted.

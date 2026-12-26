@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "characterId": "myriam-sheltear",
+  "sourceOfTruth": "docs/CHARACTER_ART_PIPELINE.md",
+  "bindPose": "A_POSE",
+  "canvas": {
+    "width": 2048,
+    "height": 3072,
+    "origin": "top-left",
+    "registration": "shared-full-canvas"
+  },
+  "export": {
+    "format": "png",
+    "colorMode": "RGBA",
+    "bitDepth": 8,
+    "transparentBackground": true,
+    "premultipliedAlpha": false
+  },
+  "layers": [
+    {
+      "id": "body_head",
+      "label": "Head base",
+      "bone": "head",
+      "kind": "deform",
+      "drawOrder": 20,
+      "required": true,
+      "file": "layers/body_head.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "body_neck",
+      "label": "Neck base",
+      "bone": "neck",
+      "kind": "deform",
+      "drawOrder": 21,
+      "required": true,
+      "file": "layers/body_neck.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "body_torso",
+      "label": "Torso anatomy",
+      "bone": "spine",
+      "kind": "deform",
+      "drawOrder": 22,
+      "required": true,
+      "file": "layers/body_torso.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "body_pelvis",
+      "label": "Pelvis anatomy",
+      "bone": "pelvis",
+      "kind": "deform",
+      "drawOrder": 23,
+      "required": true,
+      "file": "layers/body_pelvis.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "arm_upper_l",
+      "label": "Left upper arm anatomy",
+      "bone": "upper_arm_l",
+      "kind": "deform",
+      "drawOrder": 30,
+      "required": true,
+      "file": "layers/arm_upper_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "arm_fore_l",
+      "label": "Left forearm anatomy",
+      "bone": "forearm_l",
+      "kind": "deform",
+      "drawOrder": 31,
+      "required": true,
+      "file": "layers/arm_fore_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hand_l",
+      "label": "Left hand and fingers",
+      "bone": "hand_l",
+      "kind": "deform",
+      "drawOrder": 32,
+      "required": true,
+      "file": "layers/hand_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "arm_upper_r",
+      "label": "Right upper arm anatomy",
+      "bone": "upper_arm_r",
+      "kind": "deform",
+      "drawOrder": 33,
+      "required": true,
+      "file": "layers/arm_upper_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "arm_fore_r",
+      "label": "Right forearm anatomy",
+      "bone": "forearm_r",
+      "kind": "deform",
+      "drawOrder": 34,
+      "required": true,
+      "file": "layers/arm_fore_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hand_r",
+      "label": "Right hand and fingers",
+      "bone": "hand_r",
+      "kind": "deform",
+      "drawOrder": 35,
+      "required": true,
+      "file": "layers/hand_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_thigh_l",
+      "label": "Left thigh anatomy",
+      "bone": "thigh_l",
+      "kind": "deform",
+      "drawOrder": 40,
+      "required": true,
+      "file": "layers/leg_thigh_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_calf_l",
+      "label": "Left calf anatomy",
+      "bone": "calf_l",
+      "kind": "deform",
+      "drawOrder": 41,
+      "required": true,
+      "file": "layers/leg_calf_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_foot_l",
+      "label": "Left foot anatomy",
+      "bone": "foot_l",
+      "kind": "deform",
+      "drawOrder": 42,
+      "required": true,
+      "file": "layers/leg_foot_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_thigh_r",
+      "label": "Right thigh anatomy",
+      "bone": "thigh_r",
+      "kind": "deform",
+      "drawOrder": 43,
+      "required": true,
+      "file": "layers/leg_thigh_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_calf_r",
+      "label": "Right calf anatomy",
+      "bone": "calf_r",
+      "kind": "deform",
+      "drawOrder": 44,
+      "required": true,
+      "file": "layers/leg_calf_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "leg_foot_r",
+      "label": "Right foot anatomy",
+      "bone": "foot_r",
+      "kind": "deform",
+      "drawOrder": 45,
+      "required": true,
+      "file": "layers/leg_foot_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_rear",
+      "label": "Rear hair mass",
+      "bone": "head",
+      "kind": "deform",
+      "drawOrder": 10,
+      "required": true,
+      "file": "layers/hair_rear.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_side_l",
+      "label": "Left face-framing lock",
+      "bone": "head",
+      "kind": "deform",
+      "drawOrder": 61,
+      "required": true,
+      "file": "layers/hair_side_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_side_r",
+      "label": "Right face-framing lock",
+      "bone": "head",
+      "kind": "deform",
+      "drawOrder": 62,
+      "required": true,
+      "file": "layers/hair_side_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_bangs",
+      "label": "Front bangs",
+      "bone": "head",
+      "kind": "deform",
+      "drawOrder": 70,
+      "required": true,
+      "file": "layers/hair_bangs.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_ponytail",
+      "label": "Ponytail segments",
+      "bone": "pony_01",
+      "kind": "deform",
+      "drawOrder": 11,
+      "required": true,
+      "file": "layers/hair_ponytail.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "horn_l",
+      "label": "Left horn",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 52,
+      "required": true,
+      "file": "layers/horn_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "horn_r",
+      "label": "Right horn",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 53,
+      "required": true,
+      "file": "layers/horn_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "ear_l",
+      "label": "Left pointed ear",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 54,
+      "required": true,
+      "file": "layers/ear_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "ear_r",
+      "label": "Right pointed ear",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 55,
+      "required": true,
+      "file": "layers/ear_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "tail",
+      "label": "Tail segments and heart-spade tip",
+      "bone": "tail_01",
+      "kind": "deform",
+      "drawOrder": 15,
+      "required": true,
+      "file": "layers/tail.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_brows",
+      "label": "Brows",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 80,
+      "required": true,
+      "file": "layers/face_brows.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_eye_l",
+      "label": "Left eye whites/iris/pupil/highlight",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 81,
+      "required": true,
+      "file": "layers/face_eye_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_eye_r",
+      "label": "Right eye whites/iris/pupil/highlight",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 82,
+      "required": true,
+      "file": "layers/face_eye_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_lids",
+      "label": "Upper and lower eyelids",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 83,
+      "required": true,
+      "file": "layers/face_lids.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_mouth",
+      "label": "Mouth shapes and fang",
+      "bone": "jaw",
+      "kind": "rigid",
+      "drawOrder": 84,
+      "required": true,
+      "file": "layers/face_mouth.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "face_marks",
+      "label": "Freckles and beauty mark",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 85,
+      "required": true,
+      "file": "layers/face_marks.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "shirt_inner",
+      "label": "Shortened cream high-neck long-sleeve inner shirt",
+      "bone": "spine",
+      "kind": "deform",
+      "drawOrder": 50,
+      "required": true,
+      "file": "layers/shirt_inner.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "tunic_crimson",
+      "label": "Crimson cropped tunic and shell clasp",
+      "bone": "chest",
+      "kind": "deform",
+      "drawOrder": 51,
+      "required": true,
+      "file": "layers/tunic_crimson.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "pauldron_r",
+      "label": "Right burnt-orange pauldron and Venus emblem",
+      "bone": "upper_arm_r",
+      "kind": "rigid",
+      "drawOrder": 56,
+      "required": true,
+      "file": "layers/pauldron_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "bracer_l",
+      "label": "Left bracer and rose",
+      "bone": "forearm_l",
+      "kind": "rigid",
+      "drawOrder": 57,
+      "required": true,
+      "file": "layers/bracer_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "bracer_r",
+      "label": "Right bracer",
+      "bone": "forearm_r",
+      "kind": "rigid",
+      "drawOrder": 58,
+      "required": true,
+      "file": "layers/bracer_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "skirt_back",
+      "label": "Rear skirt panels",
+      "bone": "pelvis",
+      "kind": "deform",
+      "drawOrder": 25,
+      "required": true,
+      "file": "layers/skirt_back.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "skirt_front",
+      "label": "Front split skirt panels",
+      "bone": "pelvis",
+      "kind": "deform",
+      "drawOrder": 60,
+      "required": true,
+      "file": "layers/skirt_front.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "belt",
+      "label": "Tan belt and shell buckle",
+      "bone": "pelvis",
+      "kind": "rigid",
+      "drawOrder": 63,
+      "required": true,
+      "file": "layers/belt.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "pouch_l",
+      "label": "Left hip pouch",
+      "bone": "pelvis",
+      "kind": "rigid",
+      "drawOrder": 64,
+      "required": true,
+      "file": "layers/pouch_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "stocking_l",
+      "label": "Left cream thigh-high",
+      "bone": "thigh_l",
+      "kind": "deform",
+      "drawOrder": 65,
+      "required": true,
+      "file": "layers/stocking_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "stocking_r",
+      "label": "Right cream thigh-high",
+      "bone": "thigh_r",
+      "kind": "deform",
+      "drawOrder": 66,
+      "required": true,
+      "file": "layers/stocking_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "boot_l",
+      "label": "Left ankle boot",
+      "bone": "foot_l",
+      "kind": "rigid",
+      "drawOrder": 67,
+      "required": true,
+      "file": "layers/boot_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "boot_r",
+      "label": "Right ankle boot",
+      "bone": "foot_r",
+      "kind": "rigid",
+      "drawOrder": 68,
+      "required": true,
+      "file": "layers/boot_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "choker_pendant",
+      "label": "Gold choker and rose-quartz shell pendant",
+      "bone": "neck",
+      "kind": "rigid",
+      "drawOrder": 72,
+      "required": true,
+      "file": "layers/choker_pendant.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "scarf_knot",
+      "label": "Orange-gold waist scarf knot",
+      "bone": "pelvis",
+      "kind": "rigid",
+      "drawOrder": 73,
+      "required": true,
+      "file": "layers/scarf_knot.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "scarf_tail_l",
+      "label": "Left scarf tail",
+      "bone": "scarf_l_01",
+      "kind": "deform",
+      "drawOrder": 74,
+      "required": true,
+      "file": "layers/scarf_tail_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "scarf_tail_r",
+      "label": "Right scarf tail",
+      "bone": "scarf_r_01",
+      "kind": "deform",
+      "drawOrder": 75,
+      "required": true,
+      "file": "layers/scarf_tail_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "dagger_l",
+      "label": "Left dagger and sheath",
+      "bone": "pelvis",
+      "kind": "rigid",
+      "drawOrder": 90,
+      "required": true,
+      "file": "layers/dagger_l.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "dagger_r",
+      "label": "Right dagger and sheath",
+      "bone": "pelvis",
+      "kind": "rigid",
+      "drawOrder": 91,
+      "required": true,
+      "file": "layers/dagger_r.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    },
+    {
+      "id": "hair_clip",
+      "label": "Gold dove hair clip",
+      "bone": "head",
+      "kind": "rigid",
+      "drawOrder": 92,
+      "required": true,
+      "file": "layers/hair_clip.png",
+      "notes": "Paint on the shared 2048x3072 canvas; preserve hidden overlap beyond every joint or occlusion edge."
+    }
+  ]
+}
