@@ -1,0 +1,8 @@
+{
+  "name": "rpg-character-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/character.js && node --check src/main.js"
+  }
+}
