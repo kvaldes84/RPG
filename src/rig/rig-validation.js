@@ -55,11 +55,21 @@ export function validateRigDefinition(definition) {
 }
 
 export function validateSkinGeometry(geometry, boneCount) {
-  if (!Number.isInteger(boneCount) || boneCount < 1) throw new Error('Bone count must be a positive integer');
-  const indices = geometry?.getAttribute?.('skinIndex');
-  const weights = geometry?.getAttribute?.('skinWeight');
+  if (!Number.isInteger(boneCount) || boneCount < 1) {
+    throw new Error('Bone count must be a positive integer');
+  }
+  if (!geometry || typeof geometry.getAttribute !== 'function' ||
+      typeof geometry.normalizeSkinWeights !== 'function') {
+    throw new TypeError('Skinned geometry must be a BufferGeometry with skin attributes');
+  }
+
+  const indices = geometry.getAttribute('skinIndex');
+  const weights = geometry.getAttribute('skinWeight');
   if (!indices || !weights) throw new Error('Skinned geometry requires skinIndex and skinWeight attributes');
-  if (indices.itemSize !== 4 || weights.itemSize !== 4 || indices.count !== weights.count) {
+  if (indices.itemSize !== 4 || weights.itemSize !== 4 ||
+      indices.count !== weights.count ||
+      typeof indices.getComponent !== 'function' ||
+      typeof weights.getComponent !== 'function') {
     throw new Error('Skin attributes must be matching four-component vertex attributes');
   }
 
