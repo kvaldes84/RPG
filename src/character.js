@@ -7,13 +7,13 @@ const C = {
   orange: 0xc4581f, leather: 0x8b5a2b, boot: 0x5a3420, copper: 0xc97b4a,
   outline: 0x3b1a14, shadow: 0x6e1e1a
 };
-const mat = (color, roughness=.78, extra={}) => new THREE.MeshStandardMaterial({color, roughness, ...extra});
+const toonRampData = new Uint8Array([48,48,48,255, 112,112,112,255, 188,188,188,255, 255,255,255,255]);\nconst toonRamp = new THREE.DataTexture(toonRampData,4,1,THREE.RGBAFormat);\ntoonRamp.magFilter=THREE.NearestFilter;toonRamp.minFilter=THREE.NearestFilter;toonRamp.generateMipmaps=false;toonRamp.needsUpdate=true;\nconst mat = (color, roughness=.78, extra={}) => new THREE.MeshToonMaterial({color, gradientMap:toonRamp, ...extra});\nconst metalMat = (color,roughness=.32,metalness=.65)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const M = {
   skin:mat(C.skin), skinShade:mat(C.skinShadow), hair:mat(C.hair,.62), hairDark:mat(C.hairDark,.7),
   hairGold:mat(C.hairGold,.6), horn:mat(C.horn,.34), hornTip:mat(C.hornTip,.38),
-  red:mat(C.crimson), deep:mat(C.deep), cream:mat(C.cream), gold:mat(C.gold,.32, {metalness:.62}),
+  red:mat(C.crimson), deep:mat(C.deep), cream:mat(C.cream), gold:metalMat(C.gold,.32,.62),
   orange:mat(C.orange,.58), leather:mat(C.leather,.72), boot:mat(C.boot,.65),
-  copper:mat(C.copper,.28,{metalness:.72}), steel:mat(0x9f9b96,.22,{metalness:.82}),
+  copper:metalMat(C.copper,.28,.72), steel:metalMat(0x9f9b96,.22,.82),
   eyeWhite:mat(0xfff4e5,.5), iris:mat(C.eye,.4), pupil:mat(0x3b1a14,.4),
   blush:mat(0xd9907d,.9), mouth:mat(0x6b3029,.7), rose:mat(0xd99a9a,.3),
   outline:mat(C.outline), black:mat(0x3b1a14)
