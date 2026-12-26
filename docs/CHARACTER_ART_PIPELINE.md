@@ -14,7 +14,7 @@ All parts share one canonical canvas size, origin, pixel density, character scal
 
 1. Rear silhouette: rear hair mass, ponytail base, ears, horns, tail, rear scarf tails.
 2. Body base: head, neck, torso, pelvis, upper/lower arms, hands, fingers, thighs, calves, feet. Paint anatomy beneath clothing and beyond joint seams.
-3. Clothing and armor: bodysuit torso, separate upper/lower sleeves, pauldron, bracers, skirt front/back panels, belt, pouch, boots, choker, pendant, scarf knot and tails.
+3. Clothing and armor: a shortened cream high-neck inner shirt ending at the natural waist (exposing a modest midriff gap above the belt), with its original long sleeves and fingerless-glove construction; cropped crimson tunic with gold trim and shell clasp; separate pauldron, bracers, skirt front/back panels, belt, pouch, boots, choker, pendant, scarf knot and tails. The shorter hem is the only approved clothing change; retain the established design, colors, motifs, accessories, and silhouette everywhere else.
 4. Face: eye whites/irises/pupils/highlights, upper/lower lids, brows, mouth variants, fang, freckles, beauty mark. Eye and mouth artwork stays separate for expressions.
 5. Hair: rear mass, side locks, bangs, ponytail, ponytail tips; each lock overlaps beneath its parent mass.
 6. Weapons and ornaments: daggers, sheaths, shell clasp, Venus emblems, hair clip, boot fittings. Rigid objects attach to hand/hip bones rather than being painted into limb art.
@@ -31,7 +31,7 @@ All parts share one canonical canvas size, origin, pixel density, character scal
 
 These are initial authoring tolerances. Validate final overlap at extreme animation poses.
 
-## Rig contract
+## Character design lock\n\nMyriam's established character brief is the source of truth for all visual decisions. The only requested revision is shortening the cream inner shirt so its hem ends at the natural waist and leaves a modest midriff gap above the belt. Keep the high neckline, full-length sleeves, crimson cropped tunic, one-sided pauldron, split skirt, thigh-highs, boots, daggers, tail, hair, horns, ornaments, and original palette unchanged. Do not reinterpret or redesign these elements during asset separation.\n\n## Rig contract
 
 The Myriam skeleton definition lives in data/characters/myriam/rig.json. Bone names are stable API identifiers; renaming requires migration. The hierarchy covers body articulation and secondary motion for tail, ponytail, and scarf tails.
 
