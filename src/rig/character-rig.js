@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { validateRigDefinition, validateSkinGeometry } from './rig-validation.js';
+
+export { validateRigDefinition, validateSkinGeometry };
 
 export function createCharacterRig(definition) {
   validateRigDefinition(definition);
@@ -54,50 +57,9 @@ export function createCharacterRig(definition) {
       action.play();
       return action;
     },
-    update(deltaSeconds) { mixer.update(Math.max(0, Math.min(deltaSeconds, 0.1))); }
+    update(deltaSeconds) {
+      if (!Number.isFinite(deltaSeconds)) return;
+      mixer.update(Math.max(0, Math.min(deltaSeconds, 0.1)));
+    }
   };
-}
-
-export function validateRigDefinition(definition) {
-  if (!definition || typeof definition !== 'object') throw new TypeError('Rig definition must be an object');
-  if (!Array.isArray(definition.bones) || definition.bones.length === 0) throw new Error('Rig must define at least one bone');
-  const names = new Set();
-  for (const bone of definition.bones) {
-    if (!bone || typeof bone.name !== 'string' || !bone.name.trim()) throw new Error('Every bone requires a name');
-    if (names.has(bone.name)) throw new Error(`Duplicate bone name: ${bone.name}`);
-    names.add(bone.name);
-    if (bone.parent && !definition.bones.some(candidate => candidate.name === bone.parent)) throw new Error(`Missing parent bone: ${bone.parent}`);
-    if (bone.parent === bone.name) throw new Error(`Bone cannot parent itself: ${bone.name}`);
-    if (bone.position && (bone.position.length !== 3 || !bone.position.every(Number.isFinite))) throw new Error(`Invalid local position: ${bone.name}`);
-  }
-  for (const bone of definition.bones) {
-    let current = bone;
-    const chain = new Set();
-    while (current?.parent) {
-      if (chain.has(current.name)) throw new Error(`Bone hierarchy cycle at: ${current.name}`);
-      chain.add(current.name);
-      current = definition.bones.find(candidate => candidate.name === current.parent);
-    }
-  }
-  return true;
-}
-
-export function validateSkinGeometry(geometry, boneCount) {
-  const indices = geometry?.getAttribute?.('skinIndex');
-  const weights = geometry?.getAttribute?.('skinWeight');
-  if (!indices || !weights) throw new Error('Skinned geometry requires skinIndex and skinWeight attributes');
-  if (indices.itemSize !== 4 || weights.itemSize !== 4 || indices.count !== weights.count) throw new Error('Skin attributes must be matching four-component vertex attributes');
-  for (let vertex = 0; vertex < indices.count; vertex++) {
-    let totalWeight = 0;
-    for (let component = 0; component < 4; component++) {
-      const index = indices.getComponent(vertex, component);
-      const weight = weights.getComponent(vertex, component);
-      if (!Number.isFinite(index) || index < 0 || index >= boneCount) throw new Error(`Skin index out of range at vertex ${vertex}`);
-      if (!Number.isFinite(weight) || weight < 0) throw new Error(`Invalid skin weight at vertex ${vertex}`);
-      totalWeight += weight;
-    }
-    if (totalWeight <= 1e-6) throw new Error(`Vertex ${vertex} has no bone influence`);
-  }
-  geometry.normalizeSkinWeights();
-  return true;
 }

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/puppet.js && node --check src/rig/character-rig.js && node --check src/main.js && node scripts/validate-character-art.mjs && node scripts/check.mjs",
+    "check": "node --check src/puppet.js && node --check src/rig/character-rig.js && node --check src/rig/rig-validation.js && node --check src/main.js && node scripts/validate-character-art.mjs && node scripts/check.mjs && node --test tests/*.test.mjs",
     "check:art": "node scripts/validate-character-art.mjs --assets"
   }
 }
