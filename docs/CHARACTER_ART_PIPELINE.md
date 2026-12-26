@@ -38,7 +38,7 @@ The Myriam skeleton definition lives in data/characters/myriam/rig.json. Bone na
 - Deformable meshes: torso, upper/lower arms, hands where needed, pelvis/skirt panels, thighs, calves, hair locks, tail, scarf tails.
 - Rigid attachments: horns, pauldron, bracers, boots, daggers, belt hardware, clasp, ornaments.
 - Facial animation: independent eye/lid/brow/mouth attachments with named expression sets. Blink and mouth-shape changes must not depend on head texture replacement.
-- Skin weights: four influences per vertex maximum in the current runtime contract; normalized weights; no zero-influence vertices; every index resolves to the skeleton.
+- Skin weights: four influences per vertex maximum in the current runtime contract; normalized weights; no zero-influence vertices; every index resolves to the skeleton. The importer normalizes weights by their arithmetic sum (not Three.js's Euclidean `normalizeSkinWeights()` helper), so each vertex's four influences sum to 1 for linear blend skinning.
 - Joint corrections: corrective artwork/mesh shapes for shoulder, elbow, wrist, hip, and knee extremes. Weights alone cannot preserve anime line art at extreme bends.
 
 ## Runtime implementation
