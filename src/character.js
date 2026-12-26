@@ -32,7 +32,7 @@ function dagger(parent,x,z){const g=new THREE.Group();g.name=x<0?'Left sheathed 
   const handle=mesh(new THREE.CylinderGeometry(.018,.022,.13,10),M.red,'Wrapped grip',g);handle.position.y=.19;
   sphere(g,'Dove wing pommel',[0,.27,0],[.035,.045,.025],M.gold,12);
   const guard=mesh(new THREE.TorusGeometry(.045,.009,7,18),M.gold,'Scallop guard',g);guard.position.y=.12;guard.rotation.x=Math.PI/2;
-  const blade=mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-.018,0).quadraticCurveTo(-.06,.09,-.035,.23).quadraticCurveTo(0,.3,.038,.23).quadraticCurveTo(.055,.11,.018,0).lineTo(-.018,0)),M.copper,'Copper steel leaf blade',g);blade.position.set(0,.26,.006);blade.scale.set(.75,1,.7);
+  const bladeShape=new THREE.Shape();bladeShape.moveTo(-.018,0);bladeShape.quadraticCurveTo(-.06,.09,-.035,.23);bladeShape.quadraticCurveTo(0,.3,.038,.23);bladeShape.quadraticCurveTo(.055,.11,.018,0);bladeShape.lineTo(-.018,0);\n  const blade=mesh(new THREE.ShapeGeometry(bladeShape),M.copper,'Copper steel leaf blade',g);blade.position.set(0,.26,.006);blade.scale.set(.75,1,.7);
   g.userData.weaponParts=[sheath,handle,blade,guard];return g;
 }
 function createMyriam(){
