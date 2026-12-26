@@ -43,7 +43,7 @@ The Myriam skeleton definition lives in data/characters/myriam/rig.json. Bone na
 
 ## Runtime implementation
 
-src/rig/character-rig.js builds a real Three.js Skeleton from the data definition, supports SkinnedMesh binding, bone-attached art slots, and animation clips through AnimationMixer. It does not synthesize character geometry or pretend the composite art is rigged.
+src/rig/character-rig.js builds a real Three.js Skeleton from the data definition, supports SkinnedMesh binding, bone-attached art slots, and animation clips through AnimationMixer. It does not synthesize character geometry or pretend the composite art is rigged. Skinned meshes are parented under the character root and the hierarchy's world transforms are refreshed before binding so inverse bind matrices are calculated in the correct space, including when the character root is transformed.
 
 The future exporter emits rig JSON, skinned mesh geometry with skinIndex and skinWeight, transparent texture atlases, attachment metadata (bone, local transform, draw order), and named animation clips.
 
