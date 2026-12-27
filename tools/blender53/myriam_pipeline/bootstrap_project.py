@@ -142,15 +142,15 @@ def create_project_scene():
 
     _create_area_light(
         collections["09_STUDIO_LIGHTS"], "LIGHT_KEY", (3.0, -4.0, 4.0),
-        target, 900, 4.0, (1.0, 0.82, 0.68)
+        target, 300, 4.0, (1.0, 0.82, 0.68)
     )
     _create_area_light(
         collections["09_STUDIO_LIGHTS"], "LIGHT_FILL", (-3.0, -2.0, 2.0),
-        target, 500, 3.5, (0.62, 0.75, 1.0)
+        target, 150, 3.5, (0.62, 0.75, 1.0)
     )
     _create_area_light(
         collections["09_STUDIO_LIGHTS"], "LIGHT_RIM", (0.0, 3.0, 3.0),
-        target, 1100, 2.5, (1.0, 0.55, 0.28)
+        target, 400, 2.5, (1.0, 0.55, 0.28)
     )
 
     world = bpy.data.worlds.new("MYRIAM_STUDIO_WORLD")
@@ -158,7 +158,7 @@ def create_project_scene():
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (
         0.12, 0.12, 0.12, 1.0
     )
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25
     scene.world = world
 
     scene["myriam_character_id"] = "myriam-sheltear"
