@@ -85,6 +85,8 @@ def main(argv=None):
             raise RuntimeError(f"{object_name} is not positioned on the head: {bounds}.")
         if object_name in {"Myriam_Smirk", "Myriam_Small_Fang"} and (bounds[4] < 1.05 or bounds[5] > 1.30):
             raise RuntimeError(f"{object_name} is not positioned on the lower face: {bounds}.")
+        if object_name in {"Myriam_Smirk", "Myriam_Small_Fang"} and (bounds[2] > -0.10 or bounds[3] < -0.18):
+            raise RuntimeError(f"{object_name} is not positioned on the front of the lower face: {bounds}.")
 
     if not any(mod.type == "ARMATURE" and mod.object == armature for mod in body.modifiers):
         raise RuntimeError("Base body lost its armature modifier.")
