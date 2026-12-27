@@ -386,55 +386,119 @@ def _point_ears(body, armature):
     return {"shape_key": key.name, "value": key.value}
 
 
+def _create_tube_mesh(collection, name, points, radius, material, armature, radial_count=8):
+    vertices = []
+    faces = []
+    points = [Vector(point) for point in points]
+    for index, center in enumerate(points):
+        tangent = (points[min(index + 1, len(points) - 1)] - points[max(index - 1, 0)]).normalized()
+        reference = Vector((0, 0, 1))
+        side_axis = tangent.cross(reference)
+        if side_axis.length < 1e-5:
+            side_axis = tangent.cross(Vector((0, 1, 0)))
+        side_axis.normalize()
+        up_axis = side_axis.cross(tangent).normalized()
+        for radial in range(radial_count):
+            angle = (2.0 * math.pi * radial) / radial_count
+            offset = side_axis * (math.cos(angle) * radius) + up_axis * (math.sin(angle) * radius)
+            vertices.append(tuple(center + offset))
+    for ring in range(len(points) - 1):
+        for radial in range(radial_count):
+            a = ring * radial_count + radial
+            b = ring * radial_count + ((radial + 1) % radial_count)
+            c = (ring + 1) * radial_count + ((radial + 1) % radial_count)
+            d = (ring + 1) * radial_count + radial
+            faces.append((a, b, c, d))
+    start_center = len(vertices)
+    vertices.append(tuple(points[0]))
+    end_center = len(vertices)
+    vertices.append(tuple(points[-1]))
+    for radial in range(radial_count):
+        faces.append((start_center, (radial + 1) % radial_count, radial))
+        last = (len(points) - 1) * radial_count
+        faces.append((end_center, last + radial, last + ((radial + 1) % radial_count)))
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(material)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    anchor = sum(points, Vector()) / len(points)
+    _set_mesh_origin(obj, anchor)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    _attach_to_bone(obj, armature, "head")
+    return obj
+
+
 def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
-    # Trace a shallow smirk over the existing lip surface using face raycasts.
+    lips_group = body.vertex_groups.get("lips")
+    if lips_group is None:
+        raise RuntimeError("MPFB base mesh is missing the lips vertex group.")
+    inverse_armature = armature.matrix_world.inverted()
+    candidates = []
+    for vertex in body.data.vertices:
+        try:
+            weight = lips_group.weight(vertex.index)
+        except RuntimeError:
+            continue
+        if weight <= 0.1:
+            continue
+        point_armature = inverse_armature @ (body.matrix_world @ vertex.co)
+        if abs(point_armature.x) <= 0.04 and 0.60 <= point_armature.z <= 0.66:
+            candidates.append((vertex, point_armature, weight))
+    if len(candidates) < 8:
+        raise RuntimeError("Insufficient weighted lip vertices to place the smirk.")
+
     points = []
+    normals = []
     for index in range(17):
         t = index / 16
-        x = -0.030 + 0.060 * t
-        z = 0.629 + 0.006 * (t - 0.5) + 0.004 * math.sin(math.pi * t)
-        origin = _world_from_armature(armature, (x, -0.10, z))
-        direction = armature.matrix_world.to_3x3() @ Vector((0, -1, 0))
-        location, normal, _ = _raycast_surface(body, origin, direction)
-        points.append(location + normal * 0.0015)
+        x_target = -0.023 + 0.046 * t
+        z_target = 0.629 + 0.0035 * (t - 0.5) + 0.002 * math.sin(math.pi * t)
+        vertex, point_armature, weight = min(
+            candidates,
+            key=lambda item: (
+                abs(item[1].x - x_target) * 2.0
+                + abs(item[1].z - z_target) * 1.2
+                + abs(item[1].y + 0.205) * 0.15
+            ),
+        )
+        point_world = body.matrix_world @ vertex.co
+        normal_matrix = body.matrix_world.to_3x3().inverted().transposed()
+        normal_world = (normal_matrix @ vertex.normal).normalized()
+        if normal_world.dot(Vector((0, -1, 0))) < 0:
+            normal_world.negate()
+        points.append(point_world + normal_world * 0.0018)
+        normals.append(normal_world)
 
-    curve = bpy.data.curves.new("Myriam_Smirk_Curve", "CURVE")
-    curve.dimensions = "3D"
-    curve.resolution_u = 16
-    curve.bevel_depth = 0.0012
-    curve.bevel_resolution = 3
-    spline = curve.splines.new("POLY")
-    spline.points.add(len(points) - 1)
-    for point, coordinate in zip(spline.points, points):
-        point.co = (*coordinate, 1.0)
-    mouth = bpy.data.objects.new("Myriam_Smirk", curve)
-    collection.objects.link(mouth)
-    mouth_anchor = sum((Vector(point) for point in points), Vector()) / len(points)
-    _set_curve_origin(mouth, mouth_anchor)
-    curve.materials.append(mouth_material)
-    _attach_to_bone(mouth, armature, "head")
+    mouth = _create_tube_mesh(
+        collection, "Myriam_Smirk", points, 0.0009, mouth_material, armature, radial_count=7
+    )
 
-    # A small fang at the raised corner, built as tapered custom geometry.
-    fang_base = points[-2] + Vector((0, 0, -0.001))
-    fang_tip = fang_base + Vector((0, 0, -0.009))
-    fang_width = 0.0035
+    fang_base = points[-2] + normals[-2] * 0.002
+    fang_tip = fang_base + normals[-2] * 0.002 + Vector((0, 0, -0.008))
+    fang_width = 0.0030
+    side = Vector((1, 0, 0))
     verts = [
-        tuple(fang_base + Vector((-fang_width, 0, 0))),
-        tuple(fang_base + Vector((fang_width, 0, 0))),
-        tuple(fang_base + Vector((0, -0.001, 0))),
+        tuple(fang_base - side * fang_width),
+        tuple(fang_base + side * fang_width),
         tuple(fang_tip),
     ]
-    faces = [(0, 1, 3), (1, 2, 3), (2, 0, 3)]
     mesh = bpy.data.meshes.new("Myriam_Fang_Mesh")
-    mesh.from_pydata(verts, [], faces)
+    mesh.from_pydata(verts, [], [(0, 1, 2)])
     mesh.materials.append(fang_material)
     mesh.update()
     fang = bpy.data.objects.new("Myriam_Small_Fang", mesh)
     collection.objects.link(fang)
     _set_mesh_origin(fang, fang_base)
     _attach_to_bone(fang, armature, "head")
-    return {"smirk_points": len(points), "fang": fang.name}
-
+    return {
+        "smirk_points": len(points),
+        "smirk": mouth.name,
+        "smirk_world_points": [[round(value, 5) for value in point] for point in points],
+        "fang": fang.name,
+    }
 
 def build(output_path, report_path):
     body = bpy.data.objects.get("Myriam_Body_Base")
