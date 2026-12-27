@@ -423,12 +423,14 @@ def build(output_path, report_path):
     armature = bpy.data.objects.get("Myriam_Armature")
     if not body or body.type != "MESH" or not armature or armature.type != "ARMATURE":
         raise RuntimeError("Open the validated Myriam MPFB base project before building head features.")
-    if len(armature.data.bones) != 53:
-        raise RuntimeError("Head feature pass expects the validated 53-bone base rig.")
-
     repo_root = Path(__file__).resolve().parents[3]
     mapping_path = repo_root / "data" / "characters" / "myriam" / "runtime-rig-map.json"
     mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    base_bone_names = set(mapping["sourceBoneToRuntimeBone"].keys())
+    actual_bone_names = {bone.name for bone in armature.data.bones}
+    if not base_bone_names.issubset(actual_bone_names):
+        missing = sorted(base_bone_names - actual_bone_names)
+        raise RuntimeError(f"Head feature pass is missing required game_engine bones: {missing}")
 
     scene = bpy.context.scene
     feature_collection = _collection(scene.collection, "02_FACE_AND_HORNS")
