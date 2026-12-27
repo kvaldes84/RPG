@@ -109,6 +109,11 @@ def generate_base():
     if basemesh is None or basemesh.type != "MESH":
         raise RuntimeError("MPFB did not return a valid base mesh.")
     basemesh.name = "Myriam_Body_Base"
+    bpy.ops.object.select_all(action="DESELECT")
+    basemesh.select_set(True)
+    bpy.context.view_layer.objects.active = basemesh
+    if basemesh.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
 
     # Apply the stylization targets while the mesh is still unrigged.
     loaded_targets = []
@@ -118,6 +123,9 @@ def generate_base():
             raise FileNotFoundError(f"Missing pinned MPFB target: {target_name}")
         TargetService.load_target(basemesh, str(target_path), weight=weight)
         loaded_targets.append(target_name)
+    bpy.ops.object.select_all(action="DESELECT")
+    basemesh.select_set(True)
+    bpy.context.view_layer.objects.active = basemesh
     TargetService.bake_targets(basemesh, delete_all=True)
 
     # Use MPFB's complete facial/body rig as the authoring foundation.
@@ -142,8 +150,10 @@ def generate_base():
     armature.parent = root
 
     skin = _make_skin_material()
-    if skin.name not in {m.name for m in basemesh.data.materials if m}:
-        basemesh.data.materials.append(skin)
+    basemesh.data.materials.clear()
+    basemesh.data.materials.append(skin)
+    for polygon in basemesh.data.polygons:
+        polygon.material_index = 0
 
     # Keep the Blender authoring camera and scene coordinate contract.
     scene.camera = bpy.data.objects.get("CAM_FRONT")
