@@ -42,7 +42,7 @@ These are separate production milestones. The extension and scaffold must not cl
 
 - Editable source: `art/characters/myriam/Myriam.blend`.
 - Runtime asset: `assets/characters/myriam/myriam.glb`.
-- Blender authoring: Z-up; game runtime: Y-up, +Z forward.
+- Blender authoring: Z-up, -Y front; GLB export converts to runtime Y-up, +Z forward.
 - Units: meters; origin: ground center.
 - Character height: intentionally unset until measured against the approved full-body reference.
 - Bind pose: A-pose.
