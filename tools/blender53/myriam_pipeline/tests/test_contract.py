@@ -1,63 +1,45 @@
+import json
 import unittest
-from contract import validate_manifest, validate_rig
+from pathlib import Path
+
+from contract import validate_character_contract
+
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+CONTRACT_PATH = PROJECT_ROOT / "data" / "characters" / "myriam" / "character-3d.json"
 
 
-def fixture():
-    bones = [
-        {"name": "root", "parent": None, "position": [0, 0, 0]},
-        {"name": "head", "parent": "root", "position": [0, 1, 0]},
-    ]
-    rig = {"characterId": "myriam-sheltear", "bones": bones, "artSlots": []}
-    ids = [
-        "shirt_inner", "tunic_crimson", "pauldron_r", "skirt_front",
-        "tail", "scarf_tail_l", "scarf_tail_r", "dagger_l", "dagger_r",
-        "face_eye_l", "face_eye_r",
-    ]
-    layers = []
-    for index in range(52):
-        layer_id = ids[index] if index < len(ids) else f"part_{index}"
-        layers.append({
-            "id": layer_id, "label": layer_id,
-            "bone": "head" if index else "root",
-            "kind": "rigid" if index % 2 else "deform",
-            "drawOrder": index, "required": True,
-            "file": f"layers/{layer_id}.png",
-        })
-    manifest = {
-        "schemaVersion": 1, "characterId": "myriam-sheltear", "bindPose": "A_POSE",
-        "canvas": {"width": 2048, "height": 3072, "origin": "top-left", "registration": "shared-full-canvas"},
-        "export": {"format": "png", "colorMode": "RGBA", "bitDepth": 8, "transparentBackground": True, "premultipliedAlpha": False},
-        "layers": layers,
-    }
-    return manifest, rig
+class Character3DContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 
+    def test_valid_full_3d_contract(self):
+        self.assertEqual(validate_character_contract(self.contract), [])
 
-class ContractTests(unittest.TestCase):
-    def test_valid_contract(self):
-        manifest, rig = fixture()
-        self.assertEqual(validate_rig(rig), [])
-        self.assertEqual(validate_manifest(manifest, rig), [])
+    def test_rejects_2_5d_production_target(self):
+        data = json.loads(json.dumps(self.contract))
+        data["productionTarget"] = "2.5d"
+        self.assertTrue(any("full-3d" in error for error in validate_character_contract(data)))
 
-    def test_rejects_duplicate_bone(self):
-        manifest, rig = fixture()
-        rig["bones"].append({"name": "head", "parent": "root", "position": [0, 0, 0]})
-        self.assertTrue(any("Duplicate bone" in error for error in validate_rig(rig)))
+    def test_rejects_legacy_or_wrong_runtime_axes(self):
+        data = json.loads(json.dumps(self.contract))
+        data["runtime"]["upAxis"] = "+Z"
+        self.assertTrue(any("axes" in error for error in validate_character_contract(data)))
 
-    def test_rejects_manifest_drift(self):
-        manifest, rig = fixture()
-        manifest["canvas"]["width"] = 1024
-        manifest["layers"][0]["bone"] = "not_a_bone"
-        errors = validate_manifest(manifest, rig)
-        self.assertTrue(any("2048" in error for error in errors))
-        self.assertTrue(any("unknown bone" in error for error in errors))
+    def test_rejects_unsafe_export_path(self):
+        data = json.loads(json.dumps(self.contract))
+        data["runtime"]["assetPath"] = "../../outside/model.glb"
+        self.assertTrue(any("safe relative" in error for error in validate_character_contract(data)))
 
-    def test_rejects_duplicate_paths_and_orders(self):
-        manifest, rig = fixture()
-        manifest["layers"][1]["file"] = manifest["layers"][0]["file"]
-        manifest["layers"][1]["drawOrder"] = manifest["layers"][0]["drawOrder"]
-        errors = validate_manifest(manifest, rig)
-        self.assertTrue(any("Duplicate artwork path" in error for error in errors))
-        self.assertTrue(any("Duplicate drawOrder" in error for error in errors))
+    def test_rejects_missing_animation_clip(self):
+        data = json.loads(json.dumps(self.contract))
+        data["requiredAnimationClips"].remove("MYR_Idle")
+        self.assertTrue(any("duplicate" not in error and "requiredAnimationClips" in error for error in validate_character_contract(data)))
+
+    def test_rejects_invalid_bone_influence_budget(self):
+        data = json.loads(json.dumps(self.contract))
+        data["export"]["maxBoneInfluencesPerVertex"] = 12
+        self.assertTrue(any("4 or 8" in error for error in validate_character_contract(data)))
 
 
 if __name__ == "__main__":
