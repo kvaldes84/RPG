@@ -36,6 +36,19 @@ class Character3DContractTests(unittest.TestCase):
         data["requiredAnimationClips"].remove("MYR_Idle")
         self.assertTrue(any("duplicate" not in error and "requiredAnimationClips" in error for error in validate_character_contract(data)))
 
+    def test_height_remains_unset_until_reference_measurement(self):
+        self.assertIsNone(self.contract["scale"]["targetHeightMeters"])
+        self.assertEqual(self.contract["scale"]["status"], "pending_reference_measurement")
+        data = json.loads(json.dumps(self.contract))
+        data["scale"]["targetHeightMeters"] = 1.57
+        self.assertTrue(any("must remain null" in error for error in validate_character_contract(data)))
+
+    def test_eye_attachment_bones_are_not_deform_bones(self):
+        deform = set(self.contract["requiredDeformBones"])
+        non_deform = set(self.contract["requiredNonDeformBones"])
+        self.assertTrue({"eye_l", "eye_r"}.issubset(non_deform))
+        self.assertFalse(deform.intersection(non_deform))
+
     def test_rejects_invalid_bone_influence_budget(self):
         data = json.loads(json.dumps(self.contract))
         data["export"]["maxBoneInfluencesPerVertex"] = 12
