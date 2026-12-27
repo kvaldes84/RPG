@@ -66,9 +66,37 @@ def _make_skin_material():
     return material
 
 
-def _world_bounds(obj):
+def _raw_world_bounds(obj):
     bpy.context.view_layer.update()
     points = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    return (
+        min(p.x for p in points), max(p.x for p in points),
+        min(p.y for p in points), max(p.y for p in points),
+        min(p.z for p in points), max(p.z for p in points),
+    )
+
+
+def _world_bounds(obj):
+    """Bounds of evaluated visible surface faces, excluding masked helper vertices."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        used_indices = {
+            vertex_index
+            for polygon in mesh.polygons
+            for vertex_index in polygon.vertices
+        }
+        if not used_indices:
+            used_indices = set(range(len(mesh.vertices)))
+        points = [
+            evaluated.matrix_world @ mesh.vertices[index].co
+            for index in used_indices
+        ]
+    finally:
+        evaluated.to_mesh_clear()
+    if not points:
+        raise RuntimeError("Evaluated base mesh has no visible vertices.")
     return (
         min(p.x for p in points), max(p.x for p in points),
         min(p.y for p in points), max(p.y for p in points),
@@ -187,6 +215,7 @@ def generate_base():
     root["myriam_model_status"] = "mpfb_base"
     root["myriam_target_height_m"] = 1.57
 
+    raw_bounds = _raw_world_bounds(basemesh)
     bounds = _world_bounds(basemesh)
     height = bounds[5] - bounds[4]
     scene["myriam_base_mesh_height_m"] = round(height, 4)
@@ -212,6 +241,7 @@ def generate_base():
         },
         "height_m": round(height, 4),
         "bounds": [round(v, 4) for v in bounds],
+        "raw_bounds_including_helpers": [round(v, 4) for v in raw_bounds],
         "targets": loaded_targets,
     }
 
