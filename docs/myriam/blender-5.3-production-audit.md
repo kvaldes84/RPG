@@ -34,7 +34,7 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 - MPFB's code is GPL-3.0-or-later, while its core generated assets are CC0-1.0. The tool is used only during authoring/build; do not bundle MPFB source into the game.
 - Blender 5.3 compatibility is not assumed solely from MPFB's minimum version. The exact pinned extension must pass installation, generation, save/reopen, and render checks in Blender 5.3 CI.
 - Sculpting can damage deformation loops. Preserve clean topology around shoulders, elbows, wrists, hips, knees, ankles, eyes, mouth, and jaw.
-- The model's scale remains provisional until measured from the approved reference. Never force a guessed height.
+- The primary approved reference states 157 cm, but does not define whether horn tips are included. Keep the base mesh/root at provisional scale until the complete geometry is built and the height endpoints are resolved; do not scale the current body mesh to 157 cm prematurely.
 - Final appearance must be checked in both Blender and the actual Three.js 0.180.0 viewer; Blender-only materials or modifiers are not proof of GLB parity.
 
 ## 4. Best practices
