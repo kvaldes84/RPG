@@ -434,8 +434,8 @@ def build(output_path, report_path):
 
     scene = bpy.context.scene
     feature_collection = _collection(scene.collection, "02_FACE_AND_HORNS")
-    eye_collection = _collection(scene.collection, "02A_EYES")
-    horn_collection = _collection(scene.collection, "02B_HORNS")
+    eye_collection = _collection(feature_collection, "02A_EYES")
+    horn_collection = _collection(feature_collection, "02B_HORNS")
     for collection in (feature_collection, eye_collection, horn_collection):
         for obj in list(collection.objects):
             bpy.data.objects.remove(obj, do_unlink=True)
