@@ -14,14 +14,17 @@ Current capabilities:
 - Blender 5.3.x version gate.
 - Guided project-root selection and full 3D contract validation.
 - Clean source-project bootstrap with semantic collections, review cameras, studio lights, reference anchors, metric units, and render settings.
-- Saved-project validation after reopening the generated `.blend`.
-- Blender-native extension validation and packaging in CI.
+- First full-volume proportion blockout generated from custom lofted/swept meshes and authored curves, not scaled primitive props.
+- Saved-project and blockout validation after reopening generated `.blend` files.
+- Blender-native extension validation, packaging, blockout rendering, and artifact upload in CI.
 
 The starter `.blend` is a **project scaffold only**. It intentionally contains no character meshes, sculpt, UVs, textures, rig, or animation. It must never be described as Myriam's model.
 
+The current blockout is only a proportion/silhouette study. It is not final character art.
+
 Not yet implemented:
 - Approved front/side/back reference-image alignment.
-- Full character modeling and sculpting.
+- Final high-resolution sculpt and animation-ready retopology.
 - Animation-ready retopology and UV validation.
 - Hand-painted textures and Blender/Three.js material parity.
 - Production deform rig, skinning, facial controls, and animation.
