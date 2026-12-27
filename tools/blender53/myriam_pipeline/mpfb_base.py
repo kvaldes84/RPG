@@ -133,6 +133,33 @@ def _armature_space_bounds(obj, armature):
     )
 
 
+def _vertex_group_bounds(mesh, armature, group_names):
+    inverse_armature = armature.matrix_world.inverted()
+    result = {}
+    for name in group_names:
+        group = mesh.vertex_groups.get(name)
+        if group is None:
+            continue
+        indices = {
+            vertex.index
+            for vertex in mesh.data.vertices
+            if any(item.group == group.index and item.weight > 0.1 for item in vertex.groups)
+        }
+        if not indices:
+            result[name] = None
+            continue
+        points = [
+            inverse_armature @ (mesh.matrix_world @ mesh.data.vertices[index].co)
+            for index in indices
+        ]
+        result[name] = [
+            round(min(point.x for point in points), 5), round(max(point.x for point in points), 5),
+            round(min(point.y for point in points), 5), round(max(point.y for point in points), 5),
+            round(min(point.z for point in points), 5), round(max(point.z for point in points), 5),
+        ]
+    return result
+
+
 def generate_base():
     if bpy.app.version[:2] != (5, 3):
         raise RuntimeError(f"Blender 5.3.x required; found {bpy.app.version_string}")
@@ -267,6 +294,10 @@ def generate_base():
         "rig_before_pruning": rig_before_pruning,
         "rig_after_pruning": rig_after_pruning,
         "armature_alignment": armature_alignment,
+        "vertex_group_bounds_armature_space": _vertex_group_bounds(
+            basemesh, armature,
+            ["head", "ears", "scalp", "lips", "body", "pelvis", "spine_03", "thigh_l", "calf_l", "foot_l"]
+        ),
         "bone_positions": {
             bone.name: {
                 "head_local": [round(float(value), 5) for value in bone.head_local],
