@@ -303,7 +303,7 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
         if side_axis.length < 1e-5:
             side_axis = tangent.cross(Vector((0, 1, 0))).normalized()
         up_axis = side_axis.cross(tangent).normalized()
-        radius = 0.020 * ((1.0 - t) ** 1.15) + 0.00045
+        radius = 0.014 * ((1.0 - t) ** 1.15) + 0.00045
         for radial in range(radial_count):
             angle = (2 * math.pi * radial) / radial_count
             offset = side_axis * (math.cos(angle) * radius) + up_axis * (math.sin(angle) * radius * 0.82)
@@ -461,7 +461,7 @@ def build(output_path, report_path):
         eye_reports.append(
             _make_almond_eye(
                 eye_collection, armature, bone_name, eye_center, normal,
-                width=0.052, height=0.034,
+                width=0.046, height=0.034,
                 materials=(sclera, iris, pupil, highlight, outline),
             )
         )
