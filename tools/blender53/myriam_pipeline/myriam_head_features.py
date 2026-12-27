@@ -263,10 +263,8 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         u = i / 16
         shape = math.sin(math.pi * u) ** 0.72
         x = (u - 0.5) * width
-        upper = height * 0.56 * shape - 0.012
+        upper = height * 0.56 * shape - 0.012 * shape
         lower = -height * 0.44 * shape + 0.001
-        # Slightly lowered upper lid gives Myriam her half-lidded expression.
-        upper -= 0.008 * shape
         upper_points.append(tuple(center + right * x + up * upper + normal * 0.0025))
         lower_points.append(tuple(center + right * x + up * lower + normal * 0.0010))
     # A skin-toned upper lid overlaps the sclera and iris to create a half-lidded expression.
