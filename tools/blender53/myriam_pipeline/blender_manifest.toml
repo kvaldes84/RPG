@@ -10,4 +10,4 @@ license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 OpenAI"]
 
 [build]
-paths = ["__init__.py", "contract.py", "bootstrap_project.py", "README.md"]
+paths = ["__init__.py", "contract.py", "bootstrap_project.py", "blockout.py", "README.md"]
