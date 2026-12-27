@@ -75,7 +75,7 @@ Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
 - 1 UV layer.
 - The first diagnostic `default` preset produced 163 bones and up to 8 influences, but its generated neck/jaw placements were rejected.
 - The selected `game_engine` base rig has 53 bones (52 deform plus non-deforming Root). Its source weights reached 7 influences; the tested reduction produces 4 maximum influences, 100% vertex coverage, and zero measured weight-sum error. Root weights are folded into pelvis.
-- Measured base-mesh height: 1.3392 m. This is only the generator's current scale; the approved reference states 1.57 m, but does not define whether horn tips are included.
+- The earlier 1.3392 m value came from raw object bounds and may include masked helper geometry; it is not a reliable visible-body measurement. The current Blender report now records evaluated visible-surface bounds separately from helper-inclusive raw bounds.
 - The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
 - Front, side, rear, and three-quarter CPU Cycles renders completed.
 
