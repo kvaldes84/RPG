@@ -73,7 +73,8 @@ Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
 - 19,158 mesh vertices and 18,486 polygons.
 - 1 UV layer.
 - 153 vertex groups and 163 deform bones in the authoring rig.
-- All 19,158 vertices have weights; the authoring rig reaches 8 influences on a vertex. The runtime contract remains capped at 4, so a separate runtime rig/weight pass is mandatory.
+- All 19,158 vertices have weights; the authoring rig reaches 8 influences on a vertex.
+- MPFB's lightweight `game_engine` candidate has 53 bones and full weight coverage, but reaches 7 influences. A top-four normalized weight-reduction pass and custom secondary-motion bones are therefore mandatory before runtime export.
 - Measured base-mesh height: 1.3392 m. This is only the generator's current scale; the approved reference states 1.57 m, but does not define whether horn tips are included.
 - The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
 - Front, side, rear, and three-quarter CPU Cycles renders completed.
