@@ -56,3 +56,12 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 - MPFB 2.0.18 is listed as compatible with Blender 4.2 LTS and newer; its release notes include Blender 5.x EEVEE compatibility fixes and a Blender 5.2 hair-editor API update. The exact 5.3 headless generation test remains mandatory.
 - The pipeline uses Blender 5.3's own Python runtime for MPFB, mesh generation, rigging, validation, and rendering. Do not validate against another Blender version and infer 5.3 compatibility.
 - The saved project uses +Z up and -Y front. Runtime GLB conversion to Three.js uses +Y up and +Z forward, with the conversion verified in the viewer.
+
+## Primary references
+
+- [MPFB 2.0.18 on Blender Extensions](https://extensions.blender.org/add-ons/mpfb/) — version, compatibility, feature set, and add-on license.
+- [MPFB asset/output licensing FAQ](https://static.makehumancommunity.org/mpfb/faq/can_i_sell_models.html) — core assets are CC0 and generated output may be used commercially.
+- [MPFB source license breakdown](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) — distinguishes GPL source code from CC0 bundled assets and output.
+- [MPFB 2.0.18 release notes](https://download.makehumancommunity.org/mpfb/releases/release_2018.html) — Blender 5.x EEVEE and hair-editor compatibility changes.
+- [Blender 5.3 extension command-line arguments](https://docs.blender.org/manual/en/5.3/advanced/command_line/extension_arguments.html) — build, validate, install-file, and repository commands.
+- [Blender 5.3 glTF 2.0 manual](https://docs.blender.org/manual/en/5.3/addons/import_export/scene_gltf2.html) — runtime export target.
