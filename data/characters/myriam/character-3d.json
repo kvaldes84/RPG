@@ -22,11 +22,16 @@
       "status": "verified_blender_5_3_base_generation"
     },
     "rig": {
-      "preset": "default",
-      "expectedBoneCount": 163,
-      "observedMaxBoneInfluencesPerVertex": 8,
-      "includesFacialBones": true,
-      "role": "high-detail authoring rig only; not the runtime export skeleton"
+      "preset": "game_engine",
+      "expectedBoneCount": 53,
+      "observedMaxBoneInfluencesPerVertex": 7,
+      "runtimeMaxBoneInfluencesPerVertex": 4,
+      "includesFacialBones": false,
+      "role": "body authoring/runtime base; add Myriam-specific jaw, eye attachments, ponytail, tail, and scarf bones separately",
+      "rejectedPreset": {
+        "name": "default",
+        "reason": "Generated neck/jaw bone positions were anatomically inconsistent in Blender 5.3 validation; do not use as the character rig foundation."
+      }
     }
   },
   "runtime": {
