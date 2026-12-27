@@ -415,9 +415,9 @@ def _point_ears(body, armature):
             continue
         armature_point = inverse_armature @ (body.matrix_world @ vertex.co)
         side = 1.0 if armature_point.x >= 0 else -1.0
-        taper = max(0.0, min(1.0, (abs(armature_point.x) - 0.066) / 0.037))
+        taper = max(0.0, min(1.0, (abs(armature_point.x) - 0.070) / 0.033))
         taper = taper * taper * weight
-        moved = armature_point + Vector((side * 0.050 * taper, -0.005 * taper, 0.025 * taper))
+        moved = armature_point + Vector((side * 0.035 * taper, -0.004 * taper, 0.018 * taper))
         world_point = armature.matrix_world @ moved
         key.data[vertex.index].co = inverse_body @ world_point
     key.value = 1.0
