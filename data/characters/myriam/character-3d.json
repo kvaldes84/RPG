@@ -40,15 +40,15 @@
     "rigPlan": {
       "basePreset": "MPFB game_engine",
       "baseBoneCount": 53,
-      "customDeformBoneCount": 18,
-      "requiredDeformBoneCount": 70,
+      "customDeformBoneCount": 14,
+      "requiredDeformBoneCount": 66,
       "requiredNonDeformBones": [
         "root",
         "eye_l",
         "eye_r"
       ],
       "mappingPath": "data/characters/myriam/runtime-rig-map.json",
-      "status": "base_candidate_verified_root_policy_and_custom_bones_pending"
+      "status": "base_candidate_verified_root_policy_and_four_influence_weights_custom_bones_pending"
     }
   },
   "scale": {
@@ -94,21 +94,17 @@
     "clavicle_l",
     "upper_arm_l",
     "forearm_l",
-    "wrist_l",
     "hand_l",
     "clavicle_r",
     "upper_arm_r",
     "forearm_r",
-    "wrist_r",
     "hand_r",
     "thigh_l",
     "calf_l",
-    "ankle_l",
     "foot_l",
     "toe_l",
     "thigh_r",
     "calf_r",
-    "ankle_r",
     "foot_r",
     "toe_r",
     "tail_01",
