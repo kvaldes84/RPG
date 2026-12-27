@@ -255,7 +255,7 @@ def main(argv=None):
     if args.report:
         report_path = Path(args.report).expanduser().resolve()
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("MYRIAM_MPFb_BASE_RESULT", json.dumps(report, sort_keys=True))
 
 
