@@ -1,0 +1,55 @@
+name: Myriam Blender 5.3 Toolkit
+
+on:
+  push:
+    branches:
+      - main
+      - feature/myriam-blender53-toolkit-foundation
+    paths:
+      - "tools/blender53/myriam_pipeline/**"
+      - "data/characters/myriam/**"
+      - ".github/workflows/myriam-blender53.yml"
+  pull_request:
+    paths:
+      - "tools/blender53/myriam_pipeline/**"
+      - "data/characters/myriam/**"
+      - ".github/workflows/myriam-blender53.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate pure-Python contract and repository data
+        working-directory: tools/blender53/myriam_pipeline
+        run: python -m unittest discover -s tests -v
+      - name: Compile extension source without importing Blender
+        run: python -m compileall -q tools/blender53/myriam_pipeline
+      - name: Validate Blender extension manifest
+        run: |
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          path = Path("tools/blender53/myriam_pipeline/blender_manifest.toml")
+          manifest = tomllib.loads(path.read_text(encoding="utf-8"))
+          assert manifest["id"] == "myriam_pipeline"
+          assert manifest["blender_version_min"] == "5.3.0"
+          assert manifest["type"] == "add-on"
+          print("Extension manifest valid.")
+          PY
+      - name: Package Blender extension
+        run: |
+          cd tools/blender53/myriam_pipeline
+          zip -r ../../../Myriam_Character_Pipeline_Blender_5_3.zip blender_manifest.toml __init__.py contract.py README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Myriam-Character-Pipeline-Blender-5.3
+          path: Myriam_Character_Pipeline_Blender_5_3.zip
+          if-no-files-found: error
+          retention-days: 14
