@@ -1,0 +1,464 @@
+"""Build Myriam's first fully-3D head feature pass in Blender 5.3."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+
+def _material(name, color, roughness=0.42, metallic=0.0):
+    material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    material.diffuse_color = (*color, 1.0)
+    material.use_nodes = True
+    principled = material.node_tree.nodes.get("Principled BSDF")
+    if principled:
+        principled.inputs["Base Color"].default_value = (*color, 1.0)
+        principled.inputs["Roughness"].default_value = roughness
+        principled.inputs["Metallic"].default_value = metallic
+    return material
+
+
+def _collection(root, name):
+    collection = bpy.data.collections.get(name)
+    if collection is None:
+        collection = bpy.data.collections.new(name)
+    if collection.name not in [child.name for child in root.children]:
+        root.children.link(collection)
+    return collection
+
+
+def _link_object(collection, obj):
+    for current in list(obj.users_collection):
+        current.objects.unlink(obj)
+    collection.objects.link(obj)
+
+
+def _parent_to_bone(obj, armature, bone_name):
+    world_matrix = obj.matrix_world.copy()
+    obj.parent = armature
+    obj.parent_type = "BONE"
+    obj.parent_bone = bone_name
+    obj.matrix_world = world_matrix
+
+
+def _world_from_armature(armature, coordinates):
+    return armature.matrix_world @ Vector(coordinates)
+
+
+def _add_eye_bones(armature, mapping):
+    nondeform = {item["name"]: item for item in mapping["nonDeformBones"]}
+    bpy.context.view_layer.objects.active = armature
+    armature.select_set(True)
+    if armature.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.object.mode_set(mode="EDIT")
+    try:
+        edit_bones = armature.data.edit_bones
+        head_bone = edit_bones.get("head")
+        if head_bone is None:
+            raise RuntimeError("Body rig is missing the head bone.")
+        for name in ("eye_l", "eye_r"):
+            if edit_bones.get(name):
+                edit_bones.remove(edit_bones[name])
+            definition = nondeform[name]
+            bone = edit_bones.new(name)
+            bone.head = Vector(definition["placement"]["head"])
+            bone.tail = Vector(definition["placement"]["tail"])
+            bone.parent = head_bone
+            bone.use_deform = False
+    finally:
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def _raycast_surface(body, origin_world, direction_world):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = body.evaluated_get(depsgraph)
+    origin_local = body.matrix_world.inverted() @ origin_world
+    direction_local = body.matrix_world.inverted().to_3x3() @ direction_world
+    direction_local.normalize()
+    hit, location, normal, face_index = evaluated.ray_cast(origin_local, direction_local)
+    if not hit:
+        # The eye marker can sit just outside the surface after rest-space fitting.
+        retry_origin = origin_world + direction_world.normalized() * -0.025
+        origin_local = body.matrix_world.inverted() @ retry_origin
+        hit, location, normal, face_index = evaluated.ray_cast(origin_local, direction_local)
+    if not hit:
+        raise RuntimeError("Could not raycast the face surface for a required facial feature.")
+    world_location = body.matrix_world @ location
+    normal_matrix = body.matrix_world.to_3x3().inverted().transposed()
+    world_normal = (normal_matrix @ normal).normalized()
+    if world_normal.dot(direction_world) < 0:
+        world_normal.negate()
+    return world_location, world_normal, face_index
+
+
+def _surface_frame(normal):
+    right = Vector((1.0, 0.0, 0.0))
+    right = (right - normal * right.dot(normal)).normalized()
+    up = normal.cross(right).normalized()
+    if up.z < 0:
+        up.negate()
+        right.negate()
+    return right, up
+
+
+def _make_almond_eye(collection, armature, bone_name, center, normal, width, height, materials):
+    right, up = _surface_frame(normal)
+    sclera, iris, pupil, highlight, outline = materials
+    vertices = []
+    faces = []
+    u_steps, v_steps = 28, 10
+    for iu in range(u_steps + 1):
+        u = iu / u_steps
+        shape = math.sin(math.pi * u) ** 0.72
+        upper = height * 0.56 * shape
+        lower = -height * 0.44 * shape
+        for iv in range(v_steps + 1):
+            v = iv / v_steps
+            x = (u - 0.5) * width
+            z = lower + (upper - lower) * v
+            bulge = 0.0045 * math.sin(math.pi * u) * math.sin(math.pi * v)
+            point = center + right * x + up * z + normal * bulge
+            vertices.append(tuple(point))
+    row = v_steps + 1
+    for iu in range(u_steps):
+        for iv in range(v_steps):
+            a = iu * row + iv
+            b = (iu + 1) * row + iv
+            faces.append((a, b, b + 1, a + 1))
+
+    mesh = bpy.data.meshes.new(f"{bone_name}_Sclera_Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(sclera)
+    mesh.update()
+    eye = bpy.data.objects.new(f"Myriam_{bone_name}_Sclera", mesh)
+    collection.objects.link(eye)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    solidify = eye.modifiers.new("Sclera_Thickness", "SOLIDIFY")
+    solidify.thickness = 0.0018
+    subdiv = eye.modifiers.new("Sclera_Smooth", "SUBSURF")
+    subdiv.levels = 1
+    _parent_to_bone(eye, armature, bone_name)
+
+    def make_disc(label, disc_center, radius_x, radius_z, material, depth=0.0012, segments=40):
+        verts = [tuple(disc_center + normal * depth)]
+        rings = (0.52, 1.0)
+        for ring in rings:
+            for i in range(segments):
+                angle = (2.0 * math.pi * i) / segments
+                point = (
+                    disc_center
+                    + right * (math.cos(angle) * radius_x * ring)
+                    + up * (math.sin(angle) * radius_z * ring)
+                    + normal * (depth * (1.0 - ring * 0.35))
+                )
+                verts.append(tuple(point))
+        polys = []
+        for i in range(segments):
+            polys.append((0, 1 + i, 1 + ((i + 1) % segments)))
+        for i in range(segments):
+            a = 1 + i
+            b = 1 + ((i + 1) % segments)
+            c = 1 + segments + ((i + 1) % segments)
+            d = 1 + segments + i
+            polys.append((a, d, c, b))
+        data = bpy.data.meshes.new(f"{label}_Mesh")
+        data.from_pydata(verts, [], polys)
+        data.materials.append(material)
+        data.update()
+        obj = bpy.data.objects.new(label, data)
+        collection.objects.link(obj)
+        for poly in data.polygons:
+            poly.use_smooth = True
+        _parent_to_bone(obj, armature, bone_name)
+        return obj
+
+    # Large amber iris, vertical slit pupil, and restrained anime highlights.
+    iris_center = center + up * (-0.0015) + normal * 0.006
+    make_disc(f"Myriam_{bone_name}_Iris", iris_center, 0.0135, 0.0145, iris, 0.0014)
+    pupil_center = iris_center + normal * 0.002
+    make_disc(f"Myriam_{bone_name}_SlitPupil", pupil_center, 0.0027, 0.0085, pupil, 0.0016)
+    make_disc(
+        f"Myriam_{bone_name}_Highlight_Main",
+        iris_center + right * (-0.0045) + up * 0.006 + normal * 0.003,
+        0.0033, 0.0040, highlight, 0.0018, 28
+    )
+    make_disc(
+        f"Myriam_{bone_name}_Highlight_Secondary",
+        iris_center + right * 0.0045 + up * (-0.005) + normal * 0.003,
+        0.0015, 0.0018, highlight, 0.0018, 20
+    )
+
+    def curve_line(label, points, material, thickness):
+        curve = bpy.data.curves.new(label, "CURVE")
+        curve.dimensions = "3D"
+        curve.resolution_u = 16
+        curve.bevel_depth = thickness
+        curve.bevel_resolution = 3
+        spline = curve.splines.new("POLY")
+        spline.points.add(len(points) - 1)
+        for point, coordinate in zip(spline.points, points):
+            point.co = (*coordinate, 1.0)
+        obj = bpy.data.objects.new(label, curve)
+        collection.objects.link(obj)
+        obj.data.materials.append(material)
+        _parent_to_bone(obj, armature, bone_name)
+        return obj
+
+    upper_points = []
+    lower_points = []
+    for i in range(17):
+        u = i / 16
+        shape = math.sin(math.pi * u) ** 0.72
+        x = (u - 0.5) * width
+        upper = height * 0.56 * shape - 0.004
+        lower = -height * 0.44 * shape + 0.001
+        # Slightly lowered upper lid gives Myriam her half-lidded expression.
+        upper -= 0.004 * shape
+        upper_points.append(tuple(center + right * x + up * upper + normal * 0.004))
+        lower_points.append(tuple(center + right * x + up * lower + normal * 0.003))
+    curve_line(f"Myriam_{bone_name}_UpperLiner", upper_points, outline, 0.0016)
+    curve_line(f"Myriam_{bone_name}_LowerLid", lower_points, outline, 0.0007)
+
+    # Two outer lashes, shaped as tapered triangular ribbons.
+    lash_objects = []
+    for lash_index, (x_sign, z_sign) in enumerate(((1, 1), (1, -1))):
+        base = center + right * (x_sign * width * 0.46) + up * (z_sign * 0.002) + normal * 0.004
+        tip = base + right * (x_sign * 0.012) + up * (z_sign * 0.009)
+        inner = base + up * (z_sign * 0.002)
+        lash_mesh = bpy.data.meshes.new(f"{bone_name}_Lash_{lash_index}_Mesh")
+        lash_mesh.from_pydata([tuple(base), tuple(inner), tuple(tip)], [], [(0, 1, 2)])
+        lash_mesh.materials.append(outline)
+        lash_obj = bpy.data.objects.new(f"Myriam_{bone_name}_Lash_{lash_index}", lash_mesh)
+        collection.objects.link(lash_obj)
+        _parent_to_bone(lash_obj, armature, bone_name)
+        lash_objects.append(lash_obj)
+
+    return {
+        "bone": bone_name,
+        "surface_point": [round(value, 5) for value in center],
+        "surface_normal": [round(value, 5) for value in normal],
+        "width_m": width,
+        "height_m": height,
+    }
+
+
+def _create_swept_horn(collection, armature, name, side, garnet, gold):
+    armature_points = [
+        Vector((side * 0.055, 0.003, 0.822)),
+        Vector((side * 0.062, 0.030, 0.846)),
+        Vector((side * 0.071, 0.066, 0.875)),
+        Vector((side * 0.078, 0.108, 0.894)),
+        Vector((side * 0.081, 0.151, 0.902)),
+    ]
+    points = [_world_from_armature(armature, point) for point in armature_points]
+    ring_count, radial_count = 13, 12
+    vertices = []
+    faces = []
+    material_ids = []
+    for ring in range(ring_count):
+        t = ring / (ring_count - 1)
+        segment = t * (len(points) - 1)
+        index = min(int(segment), len(points) - 2)
+        local_t = segment - index
+        center = points[index].lerp(points[index + 1], local_t)
+        tangent = (points[min(index + 1, len(points) - 1)] - points[max(index - 1, 0)]).normalized()
+        reference = Vector((0, 0, 1))
+        side_axis = tangent.cross(reference).normalized()
+        if side_axis.length < 1e-5:
+            side_axis = tangent.cross(Vector((0, 1, 0))).normalized()
+        up_axis = side_axis.cross(tangent).normalized()
+        radius = 0.020 * ((1.0 - t) ** 1.15) + 0.00045
+        for radial in range(radial_count):
+            angle = (2 * math.pi * radial) / radial_count
+            offset = side_axis * (math.cos(angle) * radius) + up_axis * (math.sin(angle) * radius * 0.82)
+            vertices.append(tuple(center + offset))
+    for ring in range(ring_count - 1):
+        for radial in range(radial_count):
+            a = ring * radial_count + radial
+            b = ring * radial_count + ((radial + 1) % radial_count)
+            c = (ring + 1) * radial_count + ((radial + 1) % radial_count)
+            d = (ring + 1) * radial_count + radial
+            faces.append((a, b, c, d))
+            material_ids.append(1 if ring >= int(ring_count * 0.80) else 0)
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(garnet)
+    mesh.materials.append(gold)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    for polygon, material_index in zip(mesh.polygons, material_ids):
+        polygon.material_index = material_index
+        polygon.use_smooth = True
+    _parent_to_bone(obj, armature, "head")
+    return obj
+
+
+def _point_ears(body, armature):
+    ears_group = body.vertex_groups.get("ears")
+    if ears_group is None:
+        raise RuntimeError("MPFB base mesh is missing the ears vertex group.")
+    if body.data.shape_keys is None:
+        body.shape_key_add(name="Basis", from_mix=False)
+    key = body.shape_key_add(name="Myriam_Pointed_Ears", from_mix=False)
+    inverse_armature = armature.matrix_world.inverted()
+    inverse_body = body.matrix_world.inverted()
+    for vertex in body.data.vertices:
+        try:
+            weight = ears_group.weight(vertex.index)
+        except RuntimeError:
+            continue
+        if weight <= 0.05:
+            continue
+        armature_point = inverse_armature @ (body.matrix_world @ vertex.co)
+        side = 1.0 if armature_point.x >= 0 else -1.0
+        taper = max(0.0, min(1.0, (abs(armature_point.x) - 0.073) / 0.030))
+        taper = taper * taper * weight
+        moved = armature_point + Vector((side * 0.031 * taper, -0.003 * taper, 0.017 * taper))
+        world_point = armature.matrix_world @ moved
+        key.data[vertex.index].co = inverse_body @ world_point
+    key.value = 1.0
+    return {"shape_key": key.name, "value": key.value}
+
+
+def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
+    # Trace a shallow smirk over the existing lip surface using face raycasts.
+    points = []
+    for index in range(17):
+        t = index / 16
+        x = -0.030 + 0.060 * t
+        z = 0.629 + 0.006 * (t - 0.5) + 0.004 * math.sin(math.pi * t)
+        origin = _world_from_armature(armature, (x, -0.10, z))
+        direction = armature.matrix_world.to_3x3() @ Vector((0, -1, 0))
+        location, normal, _ = _raycast_surface(body, origin, direction)
+        points.append(location + normal * 0.0015)
+
+    curve = bpy.data.curves.new("Myriam_Smirk_Curve", "CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 16
+    curve.bevel_depth = 0.0012
+    curve.bevel_resolution = 3
+    spline = curve.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for point, coordinate in zip(spline.points, points):
+        point.co = (*coordinate, 1.0)
+    mouth = bpy.data.objects.new("Myriam_Smirk", curve)
+    collection.objects.link(mouth)
+    curve.materials.append(mouth_material)
+    _parent_to_bone(mouth, armature, "head")
+
+    # A small fang at the raised corner, built as tapered custom geometry.
+    fang_base = points[-2] + Vector((0, 0, -0.001))
+    fang_tip = fang_base + Vector((0, 0, -0.009))
+    fang_width = 0.0035
+    verts = [
+        tuple(fang_base + Vector((-fang_width, 0, 0))),
+        tuple(fang_base + Vector((fang_width, 0, 0))),
+        tuple(fang_base + Vector((0, -0.001, 0))),
+        tuple(fang_tip),
+    ]
+    faces = [(0, 1, 3), (1, 2, 3), (2, 0, 3)]
+    mesh = bpy.data.meshes.new("Myriam_Fang_Mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(fang_material)
+    mesh.update()
+    fang = bpy.data.objects.new("Myriam_Small_Fang", mesh)
+    collection.objects.link(fang)
+    _parent_to_bone(fang, armature, "head")
+    return {"smirk_points": len(points), "fang": fang.name}
+
+
+def build(output_path, report_path):
+    body = bpy.data.objects.get("Myriam_Body_Base")
+    armature = bpy.data.objects.get("Myriam_Armature")
+    root = bpy.data.objects.get("MYRIAM_ROOT")
+    if not body or body.type != "MESH" or not armature or armature.type != "ARMATURE":
+        raise RuntimeError("Open the validated Myriam MPFB base project before building head features.")
+    if len(armature.data.bones) != 53:
+        raise RuntimeError("Head feature pass expects the validated 53-bone base rig.")
+
+    repo_root = Path(__file__).resolve().parents[3]
+    mapping_path = repo_root / "data" / "characters" / "myriam" / "runtime-rig-map.json"
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+
+    scene = bpy.context.scene
+    feature_collection = _collection(scene.collection, "02_FACE_AND_HORNS")
+    eye_collection = _collection(scene.collection, "02A_EYES")
+    horn_collection = _collection(scene.collection, "02B_HORNS")
+    _add_eye_bones(armature, mapping)
+
+    sclera = _material("Myriam_Eye_Sclera", (0.96, 0.91, 0.82), 0.24)
+    iris = _material("Myriam_Amber_Iris", (0.68, 0.30, 0.055), 0.28)
+    pupil = _material("Myriam_Slit_Pupil", (0.045, 0.018, 0.012), 0.2)
+    highlight = _material("Myriam_Eye_Highlight", (1.0, 0.98, 0.92), 0.12)
+    outline = _material("Myriam_Eye_Outline", (0.105, 0.038, 0.025), 0.48)
+    garnet = _material("Myriam_Horn_Garnet", (0.30, 0.025, 0.045), 0.28)
+    gold = _material("Myriam_Horn_Gold", (0.82, 0.48, 0.12), 0.25, 0.62)
+    mouth_material = _material("Myriam_Mouth_Line", (0.16, 0.045, 0.035), 0.5)
+    fang_material = _material("Myriam_Fang_Ivory", (0.98, 0.91, 0.76), 0.24)
+
+    eye_reports = []
+    for bone_name in ("eye_l", "eye_r"):
+        bone = armature.data.bones[bone_name]
+        origin_world = armature.matrix_world @ bone.head_local
+        direction_world = (armature.matrix_world.to_3x3() @ (bone.tail_local - bone.head_local)).normalized()
+        surface, normal, face_index = _raycast_surface(body, origin_world, direction_world)
+        eye_center = surface + normal * 0.002
+        eye_reports.append(
+            _make_almond_eye(
+                eye_collection, armature, bone_name, eye_center, normal,
+                width=0.052, height=0.034,
+                materials=(sclera, iris, pupil, highlight, outline),
+            )
+        )
+
+    horns = [
+        _create_swept_horn(horn_collection, armature, "Myriam_Horn_Left", 1.0, garnet, gold),
+        _create_swept_horn(horn_collection, armature, "Myriam_Horn_Right", -1.0, garnet, gold),
+    ]
+    ear_result = _point_ears(body, armature)
+    mouth_result = _mouth_smirk(feature_collection, body, armature, mouth_material, fang_material)
+
+    # Keep all head feature objects in a clear pipeline-owned hierarchy.
+    if root:
+        for collection in (feature_collection, eye_collection, horn_collection):
+            if collection.name not in [child.name for child in root.children]:
+                root.children.link(collection)
+
+    scene["myriam_head_features_status"] = "3d_head_prototype"
+    scene["myriam_head_features_notes"] = (
+        "First volumetric face pass: rig-attached anime eyes, slit pupils, horns, pointed ear shape key, smirk, and fang. "
+        "Hair, final facial textures, freckles/beauty mark, and custom jaw deformation remain pending."
+    )
+
+    report = {
+        "status": "head_feature_prototype_built",
+        "eyes": eye_reports,
+        "eye_bones": ["eye_l", "eye_r"],
+        "horns": [obj.name for obj in horns],
+        "pointed_ears": ear_result,
+        "mouth": mouth_result,
+        "armature_transform": {
+            "scale": [round(value, 7) for value in armature.scale],
+            "location": [round(value, 7) for value in armature.location],
+        },
+        "remaining": ["hair", "custom jaw deformation", "freckles", "beauty mark", "final face paint"],
+    }
+    Path(report_path).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(output_path).resolve()))
+    print("MYRIAM_HEAD_FEATURES_REPORT", json.dumps(report, sort_keys=True))
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--report", required=True)
+    args = parser.parse_args(argv)
+    build(args.output, args.report)
