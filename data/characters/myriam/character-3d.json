@@ -48,7 +48,7 @@
         "eye_r"
       ],
       "mappingPath": "data/characters/myriam/runtime-rig-map.json",
-      "status": "base_candidate_verified_root_policy_and_four_influence_weights_custom_bones_pending"
+      "status": "base_candidate_root_policy_and_four_influence_weights_verified_custom_bones_pending"
     }
   },
   "scale": {
