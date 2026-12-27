@@ -14,6 +14,9 @@ class CheckedInCharacter3DContractTests(unittest.TestCase):
     def test_repository_contract_targets_real_3d(self):
         self.assertEqual(self.contract["productionTarget"], "full-3d")
         self.assertEqual(self.contract["authoring"]["requiredVersion"], "5.3.x")
+        self.assertEqual(self.contract["authoring"]["upAxis"], "+Z")
+        self.assertEqual(self.contract["authoring"]["frontAxis"], "-Y")
+        self.assertTrue(self.contract["export"]["exportYUp"])
 
     def test_runtime_export_contract(self):
         runtime = self.contract["runtime"]
