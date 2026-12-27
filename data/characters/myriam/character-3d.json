@@ -36,7 +36,20 @@
     "upAxis": "+Y",
     "forwardAxis": "+Z",
     "units": "meters",
-    "origin": "ground-center"
+    "origin": "ground-center",
+    "rigPlan": {
+      "basePreset": "MPFB game_engine",
+      "baseBoneCount": 53,
+      "customDeformBoneCount": 18,
+      "requiredDeformBoneCount": 70,
+      "requiredNonDeformBones": [
+        "root",
+        "eye_l",
+        "eye_r"
+      ],
+      "mappingPath": "data/characters/myriam/runtime-rig-map.json",
+      "status": "base_candidate_verified_root_policy_and_custom_bones_pending"
+    }
   },
   "scale": {
     "targetHeightMeters": 1.57,
