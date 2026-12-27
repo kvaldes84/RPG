@@ -20,6 +20,13 @@
       "usage": "build-time authoring dependency only; no runtime dependency",
       "rigPreset": "default",
       "status": "integration_test_pending"
+    },
+    "rig": {
+      "preset": "default",
+      "expectedBoneCount": 163,
+      "observedMaxBoneInfluencesPerVertex": 8,
+      "includesFacialBones": true,
+      "role": "high-detail authoring rig only; not the runtime export skeleton"
     }
   },
   "runtime": {
