@@ -591,6 +591,8 @@ def build(output_path, report_path):
     pupil = _material("Myriam_Slit_Pupil", (0.045, 0.018, 0.012), 0.2)
     highlight = _material("Myriam_Eye_Highlight", (1.0, 0.98, 0.92), 0.12)
     outline = _material("Myriam_Eye_Outline", (0.105, 0.038, 0.025), 0.48)
+    skin_material = body.data.materials[0] if body.data.materials else _material("Myriam_Skin", (0.88, 0.66, 0.56), 0.55)
+    brow_material = _material("Myriam_Brow_Auburn", (0.20, 0.035, 0.028), 0.5)
     garnet = _material("Myriam_Horn_Garnet", (0.30, 0.025, 0.045), 0.28)
     gold = _material("Myriam_Horn_Gold", (0.82, 0.48, 0.12), 0.25, 0.62)
     mouth_material = _material("Myriam_Mouth_Line", (0.16, 0.045, 0.035), 0.5)
@@ -607,7 +609,7 @@ def build(output_path, report_path):
             _make_almond_eye(
                 eye_collection, armature, bone_name, eye_center, normal,
                 width=0.043, height=0.028,
-                materials=(sclera, iris, pupil, highlight, outline),
+                materials=(sclera, iris, pupil, highlight, outline, skin_material, brow_material),
             )
         )
 
