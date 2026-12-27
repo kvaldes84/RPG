@@ -172,10 +172,12 @@ The add-on must use Blender 5.3's extension manifest and packaging/validation co
 - Gate: reproducible .blend starter project and automated runtime tests.
 
 ### M2 — 3D design blockout
-- Build full-volume body, head, hair masses, clothing silhouettes, horns, tail, face details, and accessories from custom lofted/swept mesh surfaces and authored curves—not scaled primitive props.
-- Inspect front, side, rear, and three-quarter views. Keep the blockout unrigged and unscaled; its purpose is silhouette and proportion review.
-- Gate: approved proportions and recognizable Myriam silhouette before detail work.
-- Current status: first volumetric blockout builder is implemented; Blender 5.3 reopen validation and preview rendering are being exercised in CI.
+- Generate a full-volume base mesh from pinned MPFB 2.0.18 CC0 topology, apply restrained stylization targets, and create a facial/body authoring rig.
+- Sculpt Myriam-specific anime proportions on the base topology; do not accept generic human proportions or disconnected tube-like anatomy as final.
+- Build original 3D hair clumps, layered clothing, horns, tail, daggers, and accessories as full-volume geometry.
+- Inspect front, side, rear, and three-quarter views. Keep canonical scale unlocked until the approved reference is measured.
+- Gate: recognizable Myriam silhouette and approved proportions before surface detailing.
+- Current status: MPFB integration and Blender 5.3 runtime validation are the next implementation milestone.
 
 ### M3 — Hero modeling and retopology
 - Sculpt/model approved forms; create animation-ready retopology.
