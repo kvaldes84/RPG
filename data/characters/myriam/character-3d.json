@@ -34,7 +34,9 @@
     "05_ACCESSORIES",
     "06_RIG",
     "07_ANIMATION",
-    "90_EXPORT"
+    "90_EXPORT",
+    "08_REVIEW_CAMERAS",
+    "09_STUDIO_LIGHTS"
   ],
   "requiredMeshGroups": [
     "body",
