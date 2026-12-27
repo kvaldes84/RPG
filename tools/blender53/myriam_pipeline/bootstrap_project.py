@@ -202,6 +202,15 @@ def validate_project_scene():
     ]
     if len(cameras) != len(CAMERAS):
         raise RuntimeError(f"Expected {len(CAMERAS)} review cameras, found {len(cameras)}.")
+    camera_map = {obj.name: obj for obj in cameras}
+    if camera_map["CAM_FRONT"].location.y >= 0:
+        raise RuntimeError("Front review camera must be on Blender's -Y front side.")
+    if camera_map["CAM_SIDE"].location.x <= 0:
+        raise RuntimeError("Side review camera must be on Blender's +X side.")
+    if camera_map["CAM_BACK"].location.y <= 0:
+        raise RuntimeError("Back review camera must be on Blender's +Y side.")
+    if scene.camera != camera_map["CAM_FRONT"]:
+        raise RuntimeError("The default scene camera must be CAM_FRONT.")
     anchors = [
         obj for obj in bpy.data.objects
         if obj.get("myriam_role") == "reference_anchor"
