@@ -74,9 +74,18 @@ Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
 - 1 UV layer.
 - 153 vertex groups and 163 deform bones in the authoring rig.
 - All 19,158 vertices have weights; the authoring rig reaches 8 influences on a vertex.
-- MPFB's lightweight `game_engine` candidate has 53 bones and full weight coverage, but reaches 7 influences. A top-four normalized weight-reduction pass and custom secondary-motion bones are therefore mandatory before runtime export.
+- MPFB's lightweight `game_engine` candidate has 53 bones and full weight coverage, but reaches 7 influences. A top-four normalized reduction is verified: 4 maximum influences, 100% vertex coverage, and zero measured weight-sum error. The root is non-deforming and its weights are folded into pelvis.
 - Measured base-mesh height: 1.3392 m. This is only the generator's current scale; the approved reference states 1.57 m, but does not define whether horn tips are included.
 - The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
 - Front, side, rear, and three-quarter CPU Cycles renders completed.
 
 This is a topology/weight/rig foundation only. It is not an approved Myriam appearance and must not be presented as final character art.
+
+### Runtime skeleton decision
+
+- Keep the MPFB 163-bone default rig as the high-detail authoring rig.
+- Use MPFB's 53-bone `game_engine` rig as the runtime body base. Its Root bone is non-deforming; root weights are transferred to pelvis.
+- The verified runtime weight pass keeps the strongest four influences per vertex and renormalizes them. Coverage remains 100%; maximum weight-sum error is 0 in the measured report.
+- The target runtime skeleton is 69 bones total: 66 deform bones (52 from the body base plus 14 custom jaw/hair/tail/scarf bones) and 3 non-deform bones (root and two eye attachments).
+- Separate wrist and ankle bones were removed from the contract because the hand and foot bones already begin at those joints. Add them only if later deformation tests demonstrate a real need.
+- Custom bones and their final rest positions/weights remain to be built and validated.
