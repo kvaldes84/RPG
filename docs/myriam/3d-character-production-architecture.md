@@ -1,0 +1,199 @@
+# Myriam — Full 3D Character Production Architecture (Blender 5.3)
+
+**Status:** Replacement production specification. Supersedes the 2.5D cutout-puppet plan.
+**Target application:** Blender 5.3.x only.
+**Runtime target:** Three.js 0.180 browser RPG.
+**Character:** Myriam Sheltear, original anime-styled character.
+
+## 1. Corrected production target
+
+Myriam is a genuine, fully volumetric 3D character authored in Blender. The source asset must have readable front, side, rear, and three-quarter forms; real head and facial geometry; body volume; separate clothing/accessory geometry; a deformation-capable armature; facial animation controls; and exportable animation clips.
+
+The browser viewer is a downstream presentation/runtime target. Its previous single textured plane, shallow depth relief, and front-hemisphere camera limits are prototype implementation details, not constraints on Blender authoring.
+
+The existing 52-layer transparent PNG manifest and 38-bone cutout rig are **legacy 2.5D data**. They must not be used as the specification for the 3D model or treated as a final 3D skeleton. Preserve them for historical reference until the new 3D contract and viewer loader are proven; then remove or archive them in a controlled migration.
+
+## 2. Character design lock
+
+Preserve the approved Myriam design without redesign drift:
+
+- Warm light skin; amber slit-pupil eyes; half-lidded smirk; small fang; freckles; beauty mark beneath the left eye.
+- Deep ember-red hair fading to gold, layered chin/shoulder cut, short high ponytail, side-swept bangs, face-framing locks, ahoge, gold dove clip.
+- Two swept-back garnet horns with gold tips; pointed ears; slim tail with heart-shaped spade tip.
+- Cream high-neck long-sleeve inner shirt ending at the natural waist, with the approved modest midriff gap.
+- Cropped crimson tunic with gold trim; single right burnt-orange pauldron with Venus emblem; tan belt; dark crimson pleated wrap skirt; cream thigh-highs; dark brown boots; bracers; gold choker and rose-quartz shell pendant; orange-gold waist scarf with long tails.
+- Paired copper-steel leaf-shaped daggers with shell guards and dove-wing pommels.
+- No cape. Keep approved outfit asymmetry and proportions.
+
+The visual target is hand-crafted, saturated anime character art with deliberate silhouette design, clean stylized forms, controlled highlights, and readable facial expression. It is not a generic realistic human with a toon shader. Do not copy protected franchise characters or assets.
+
+## 3. Production asset architecture
+
+Use a modular, single-character asset with clear ownership and stable names:
+
+1. **Body foundation:** head, neck, torso, pelvis, upper/lower arms, hands/fingers, thighs, calves, feet. Build correct anatomy and silhouette before clothing.
+2. **Face:** dedicated facial topology and material regions; separate eye components; eyelid geometry; mouth/jaw geometry; shape keys or equivalent controls for blink, gaze, brow, smile/fang, and combat expressions.
+3. **Hair:** scalp/cap foundation plus intentionally shaped hair clumps/locks with volume and layered silhouette. Use meshes/curves where appropriate; avoid flat cards as the primary silhouette. Hair cards may be optional accents only if they improve the final render.
+4. **Horns and ears:** independent volumetric meshes, mirrored but not mechanically identical if the approved design indicates asymmetry.
+5. **Clothing and armor:** separate garments with thickness, edge treatment, overlap, and correct attachment. Model the cropped shirt/tunic, skirt panels, pauldron, bracers, belt, boots, and scarf as real 3D forms.
+6. **Accessories:** pendant, hair clip, pouch, daggers, shell details, and emblems as separate named assets parented to appropriate attachment points.
+7. **Secondary forms:** tail, ponytail, and scarf tails receive dedicated deformation chains and collision/overlap planning.
+
+Do not merge all geometry into one undifferentiated mesh. Do not create a forest of untracked primitive objects either. Group by semantic asset part, material, deformation behavior, and export responsibility.
+
+## 4. Modeling and topology workflow
+
+### Blockout and sculpt
+
+- Establish a consistent real-world scale and a documented character-height target. The approved character is approximately 157 cm; verify whether that remains the canonical scale before final export.
+- Create front, side, and three-quarter reference views from approved design artwork.
+- Block out primary proportions and silhouette using simple volumes.
+- Sculpt high-resolution forms only where they add visible value: face, hands, anatomy transitions, hair, and clothing folds.
+- Use Blender 5.3 voxel remeshing for sculpt/blockout cleanup when appropriate, not as final deformation topology.
+
+### Retopology
+
+- Build animation-ready topology with deliberate edge flow.
+- Prioritize loops around eyes, mouth, jaw, shoulders, elbows, wrists, fingers, hips, knees, ankles, and skirt/garment deformation boundaries.
+- Avoid poles and stretched quads at high-deformation zones; keep topology density proportional to silhouette and deformation needs.
+- Separate intersecting clothing layers where needed; use hidden overlap to prevent gaps during animation.
+- Validate normals, non-manifold edges, duplicate geometry, degenerate faces, scale, and transforms.
+- Do not treat automatic QuadriFlow or voxel output as final skin topology without manual review. Blender 5.3's manual explicitly notes automatic remeshing does not produce topology suited to deformation and describes manual retopology as the typical next step.
+
+## 5. Materials, UVs, and anime rendering
+
+- Author UV layouts per logical material/texture set. Keep texel density consistent and avoid unnecessary texture fragmentation.
+- Create hand-painted base-color maps for skin, hair, garments, metals, leather, and gems. Use separate masks/maps for controlled highlights, shadow bands, roughness, and material accents where needed.
+- Establish a consistent palette and readable value hierarchy. Face and silhouette take priority over micro-detail.
+- Use a controllable stylized lighting/shading setup: stepped or ramp-based diffuse response, carefully authored highlights, and restrained rim lighting. Avoid relying on a single post-process effect to create the anime look.
+- Test the actual exported material in Three.js. Blender-only shader nodes that do not translate to glTF must have an explicit runtime equivalent or be baked to textures.
+- Keep a Blender beauty-render material setup separate from the game-export material setup when the shader requirements differ.
+
+## 6. Rig architecture
+
+Build the deform rig only after the body and major clothing topology are stable.
+
+- Root/master, pelvis, spine chain, chest, neck, head, jaw.
+- Clavicles, upper arms, forearms, wrists, hands, and finger chains.
+- Thighs, calves, ankles, and feet.
+- Facial controls: eye aim, eyelids/blinks, brows, jaw, mouth shapes, and expression controls. Use shape keys for high-value facial deformations when they export reliably.
+- Dedicated chains for ponytail, tail, and both scarf tails.
+- Weapon and accessory sockets on hands, hips, and head as appropriate.
+- Use a control rig/constraints for animator usability, with a clean deform skeleton for export. Rigify may be evaluated as a starting point, but its generated rig must be reviewed and simplified for the game export contract.
+- Weight paint with explicit influence limits and normalized weights. Validate deformation at joint extremes, not only in the bind pose.
+- Preserve stable semantic bone names and a versioned rig schema. Never rely on Blender-generated bone indices as stable runtime IDs.
+
+## 7. Animation and validation
+
+Required initial animation coverage:
+
+- Idle loop with subtle breathing, weight shift, hair/tail/scarf secondary motion.
+- Blink and expression changes.
+- Combat-ready stance and return to idle.
+- At least one representative dagger attack with anticipation, contact, follow-through, and recovery.
+- Hit reaction and stagger.
+- Victory/pose.
+- Transition tests between clips, including interruption/crossfade behavior.
+
+For each deformation-critical joint, create pose tests for expected extremes. Inspect shoulder volume, elbow/knee collapse, wrist/ankle twists, skirt clipping, hair intersections, tail/scarf intersections, face deformation, and weapon grip. A successful export alone is not proof of acceptable deformation.
+
+## 8. Export and Three.js integration
+
+- Export GLB/glTF from Blender using the Blender 5.3-supported glTF exporter.
+- Establish one explicit coordinate/unit contract: character forward, up axis, scale, origin, bind pose, skeleton naming, material naming, and clip naming.
+- Prefer GLB for the packaged runtime character unless a concrete reason requires separate files.
+- Export only intended meshes, armature, materials, and animation clips. Exclude sculpt sources, control rigs, reference objects, cameras, lights, and toolkit collections from the game asset.
+- Validate the exported file by loading it with Three.js 0.180's GLTFLoader in the actual viewer.
+- Test skinning, material appearance, texture color space, alpha behavior, root motion policy, animation names, and memory disposal in the browser.
+- Keep Blender source .blend and export artifacts separate. The .blend remains the editable source of truth; GLB is a generated deliverable.
+
+## 9. Blender 5.3 toolkit requirements
+
+The extension is an operator/workflow layer, not a substitute for Blender. Keep the core pipeline modular and testable.
+
+Required capabilities, delivered incrementally:
+
+1. **Project bootstrap:** create a new versioned .blend source file, scene collections, unit settings, render setup, reference cameras, and asset metadata without destroying user data.
+2. **Design/reference manager:** load and align approved front/side/back/three-quarter references with calibrated scale and opacity.
+3. **Character structure:** create and validate semantic collections, object naming, material slots, and asset-part metadata.
+4. **Rig tools:** build/import the deform skeleton, validate hierarchy, generate weight diagnostics, and run pose-test actions.
+5. **Material/texture tools:** validate UVs, image paths, texture dimensions, color spaces, and export compatibility.
+6. **Animation tools:** validate required clips, frame ranges, action naming, and transitions.
+7. **Export tools:** preflight all data, export to a staging path, re-import the result, validate expected contents, and only then promote it to the release path.
+8. **Recovery:** versioned backups, non-destructive operations, idempotency, clear reports, and rollback for failed automated operations.
+
+The add-on must use Blender 5.3's extension manifest and packaging/validation commands. CI must run Blender 5.3 itself in background mode to validate/build the extension and execute smoke tests; TOML parsing and Python compilation alone are insufficient.
+
+## 10. Opportunities
+
+- Use Blender's native sculpt, retopology, UV, texture-paint, armature, shape-key, and animation systems rather than inventing parallel tools.
+- Automate repeatable setup, naming, validation, export, and regression checks while leaving artistic decisions reviewable.
+- Build reusable stylized-character materials and reusable rig modules for future RPG characters.
+- Design the character asset contract so later alternate outfits, awakened forms, weapon swaps, expressions, and animation additions do not require rewriting the loader.
+- Generate low-cost LODs and texture variants only after the hero model is approved; do not optimize away silhouette or face quality prematurely.
+- Keep source geometry and high-resolution sculpt separate from optimized game meshes.
+
+## 11. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| A procedural script creates a technically valid but visually generic character | Use approved references, staged art reviews, silhouette/face gates, and human visual approval; scripts automate setup and validation, not taste. |
+| Sculpt topology deforms poorly | Manual retopology and pose-based deformation tests. |
+| Hair/clothing/accessories clip in combat | Plan overlap and dedicated deformation; test representative poses and motion. |
+| Blender materials do not match Three.js | Maintain export material rules and test GLB in the actual runtime early. |
+| Rig becomes overcomplicated | Separate animator controls from a minimal, stable deform skeleton; version names and contracts. |
+| Asset pipeline corrupts user work | Non-destructive collections, explicit ownership, backups, staging exports, rollback. |
+| Large textures or excessive geometry hurt browser performance | Profile actual devices; use measured LODs, texture budgets, compression, and sensible draw-call grouping after quality is established. |
+| Blender version/API drift breaks the toolkit | Pin CI and documentation to Blender 5.3.x; add runtime smoke tests and explicit version gates. |
+| Browser viewer remains coupled to old cutout assumptions | Replace the loader and presentation in a separate migration after a validated GLB exists. |
+
+## 12. Milestones and gates
+
+### M0 — Repository and contract reset
+- Mark 2.5D viewer and cutout manifest as legacy.
+- Define the 3D asset contract, scale, axes, origin, rig naming, material and clip naming.
+- Audit the existing Three.js runtime and isolate reusable generic rig utilities.
+- Gate: no 2.5D assumptions remain in the new production specification.
+
+### M1 — Blender 5.3 pipeline foundation
+- Build an installable Blender 5.3 extension and a genuine .blend project bootstrap.
+- Run Blender 5.3 headless CI for manifest validation, extension build, import/registration smoke tests, and scene bootstrap tests.
+- Gate: reproducible .blend starter project and automated runtime tests.
+
+### M2 — 3D design blockout
+- Model full-volume body, head, hair masses, clothing silhouettes, horns, tail, and accessories.
+- Inspect front, side, rear, and three-quarter views.
+- Gate: approved proportions and recognizable Myriam silhouette before detail work.
+
+### M3 — Hero modeling and retopology
+- Sculpt/model approved forms; create animation-ready retopology.
+- Gate: topology, silhouette, and deformation readiness audit.
+
+### M4 — UVs and stylized materials
+- Create UVs, hand-painted textures, and matched Blender/Three.js shading.
+- Gate: rendered beauty views and runtime material parity.
+
+### M5 — Rig and animation
+- Build deform rig, controls, weights, facial shapes, and secondary-motion chains.
+- Gate: pose tests and required animation clips pass.
+
+### M6 — GLB and runtime integration
+- Export, re-import, load in Three.js, and validate animation/material/performance.
+- Gate: user visual verification of the real 3D model in the viewer.
+
+## 13. Definition of done
+
+Myriam is not considered a production 3D character until all of the following are true:
+
+- A genuine volumetric Blender 5.3 source model exists and is editable.
+- Approved design details and proportions are preserved.
+- Topology is suitable for the intended deformations.
+- UVs and stylized textures/materials are complete.
+- A working deform rig and facial controls exist.
+- Required animation clips work and pass deformation review.
+- GLB export re-imports cleanly and loads in Three.js 0.180.
+- Runtime materials and animations visually match the approved Blender presentation closely enough for the game.
+- Performance is measured and acceptable on target desktop/mobile devices.
+- Source, export, documentation, and automated validation are versioned and reproducible.
+
+A Blender extension installing successfully, a rendered static pose, or a green CI job is only an intermediate milestone.
