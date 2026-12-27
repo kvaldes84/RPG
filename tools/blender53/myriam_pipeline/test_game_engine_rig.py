@@ -54,7 +54,7 @@ def main(argv=None):
     }
     output = Path(args.report).expanduser().resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("MYRIAM_RUNTIME_RIG_TEST", json.dumps(report, sort_keys=True))
 
 
