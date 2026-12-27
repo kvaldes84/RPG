@@ -45,7 +45,7 @@ Do not merge all geometry into one undifferentiated mesh. Do not create a forest
 
 ### Blockout and sculpt
 
-- Do not inherit the old viewer's 157 cm metadata as a fact. Measure the approved full-body reference and lock canonical height only after the 3D proportions are approved. Until then, the character-height field remains unset.
+- The primary approved Myriam reference sheet states 157 cm. The sheet does not specify whether this includes horn tips. Keep 1.57 m as the approved target height, but do not apply final root scaling until boots, hair, horns, and all geometry are complete and the measurement endpoints are resolved.
 - Create front, side, and three-quarter reference views from approved design artwork.
 - Block out primary proportions and silhouette using simple volumes.
 - Sculpt high-resolution forms only where they add visible value: face, hands, anatomy transitions, hair, and clothing folds.
@@ -78,13 +78,17 @@ Do not merge all geometry into one undifferentiated mesh. Do not create a forest
 Build the deform rig only after the body and major clothing topology are stable.
 
 - Root/master, pelvis, spine chain, chest, neck, head, jaw.
-- Clavicles, upper arms, forearms, wrists, hands, and finger chains.
-- Thighs, calves, ankles, and feet.
+- Clavicles, upper arms, forearms, hands, and finger chains. The runtime hand bones begin at the wrist joints; no separate wrist deform bones are required unless later pose tests reveal a deformation defect.
+- Thighs, calves, and feet. The runtime foot bones begin at the ankle joints; no separate ankle deform bones are required unless later pose tests reveal a deformation defect.
 - Facial controls: eye aim, eyelids/blinks, brows, jaw, mouth shapes, and expression controls. Use shape keys for high-value facial deformations when they export reliably.
 - Dedicated chains for ponytail, tail, and both scarf tails.
 - Weapon and accessory sockets on hands, hips, and head as appropriate.
 - Separate the animator control rig from the runtime skeleton. The runtime skeleton contains weighted deform bones plus required non-deforming bones such as the root and eye attachment/aim bones. Export the complete runtime skeleton; exclude the animator controls, mechanisms, and constraints. Rigify may be evaluated as a starting point, but its generated rig must be reviewed and simplified for the game export contract.
-- Weight paint with explicit influence limits and normalized weights. Validate deformation at joint extremes, not only in the bind pose.
+- Keep the 163-bone MPFB default rig as the high-detail authoring rig; it currently uses up to 8 influences per vertex and is not exported.
+- Use the MPFB 53-bone `game_engine` rig as the runtime body base. Its Root bone is non-deforming, with its weights transferred to pelvis.
+- The verified runtime weight pass retains the strongest four bone influences per vertex and renormalizes them. It preserves 100% vertex coverage and a zero measured weight-sum error.
+- The runtime target is 69 bones: 66 deform bones (52 body-base bones plus 14 custom jaw/pony/tail/scarf bones) and 3 non-deform bones (root and two eye attachments). The custom bones still need final geometry, rest positions, weights, and pose validation.
+- Validate deformation at joint extremes, not only in the bind pose.
 - Preserve stable semantic bone names and a versioned rig schema. Never rely on Blender-generated bone indices as stable runtime IDs.
 
 ## 7. Animation and validation
