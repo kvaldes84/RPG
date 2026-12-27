@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "myriam_pipeline"
+version = "0.3.0"
+name = "Myriam Character Pipeline"
+tagline = "Build and validate Myriam full 3D character projects"
+maintainer = "OpenAI"
+type = "add-on"
+blender_version_min = "5.3.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 OpenAI"]
+
+[build]
+paths = ["__init__.py", "contract.py", "bootstrap_project.py", "README.md"]

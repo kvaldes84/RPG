@@ -1,0 +1,179 @@
+name: Myriam Blender 5.3 Toolkit
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/blender53/myriam_pipeline/**"
+      - "data/characters/myriam/**"
+      - ".github/workflows/myriam-blender53.yml"
+  pull_request:
+    paths:
+      - "tools/blender53/myriam_pipeline/**"
+      - "data/characters/myriam/**"
+      - ".github/workflows/myriam-blender53.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: myriam-blender53-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate full 3D character contract tests
+        working-directory: tools/blender53/myriam_pipeline
+        run: python -m unittest discover -s tests -v
+      - name: Compile extension and Blender scripts
+        run: python -m compileall -q tools/blender53/myriam_pipeline
+      - name: Cache Blender 5.3.0 archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-5.3.0.tar.xz
+          key: blender-5.3.0-linux-x64-v1
+      - name: Install Blender 5.3.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libgl1 libglu1-mesa libsm6 libice6 libxkbcommon0
+          if [ ! -s "$RUNNER_TEMP/blender-5.3.0.tar.xz" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz \
+              --output "$RUNNER_TEMP/blender-5.3.0.tar.xz"
+          fi
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            https://mirror.blender.org/release/Blender5.3/blender-5.3.0.sha256 \
+            --output "$RUNNER_TEMP/blender-5.3.0.sha256"
+          expected_sha256="$(awk '$2 == "blender-5.3.0-linux-x64.tar.xz" {print $1}' "$RUNNER_TEMP/blender-5.3.0.sha256")"
+          test -n "$expected_sha256"
+          echo "$expected_sha256  $RUNNER_TEMP/blender-5.3.0.tar.xz" | sha256sum --check
+          tar -xf "$RUNNER_TEMP/blender-5.3.0.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-5.3.0-linux-x64" >> "$GITHUB_PATH"
+      - name: Validate extension with Blender 5.3
+        run: blender --command extension validate tools/blender53/myriam_pipeline
+      - name: Build installable extension with Blender 5.3
+        run: |
+          blender --command extension build \
+            --source-dir tools/blender53/myriam_pipeline \
+            --output-filepath "$GITHUB_WORKSPACE/Myriam_Character_Pipeline_Blender_5_3.zip"
+      - name: Smoke-test add-on registration and contract loading
+        run: |
+          blender --background --factory-startup --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import bpy; import myriam_pipeline; contract = myriam_pipeline.load_character_contract(Path.cwd()); assert contract['productionTarget'] == 'full-3d'; myriam_pipeline.register(); assert hasattr(bpy.types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam 3D contract and add-on registration smoke test passed')"
+      - name: Fetch pinned MPFB 2.0.18 source
+        run: |
+          git init "$RUNNER_TEMP/mpfb2"
+          git -C "$RUNNER_TEMP/mpfb2" remote add origin https://github.com/makehumancommunity/mpfb2.git
+          git -C "$RUNNER_TEMP/mpfb2" fetch --depth 1 origin 30c159e4632ce72a6c0c6ec9650987cf432608cc
+          git -C "$RUNNER_TEMP/mpfb2" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/mpfb2" rev-parse HEAD)" = "30c159e4632ce72a6c0c6ec9650987cf432608cc"
+      - name: Build and validate MPFB extension with Blender 5.3
+        run: |
+          blender --command extension build \
+            --source-dir "$RUNNER_TEMP/mpfb2/src/mpfb" \
+            --output-filepath "$RUNNER_TEMP/mpfb-2.0.18.zip"
+          blender --command extension validate "$RUNNER_TEMP/mpfb-2.0.18.zip"
+      - name: Install MPFB 2.0.18 into isolated Blender user repository
+        run: |
+          if ! blender --command extension repo-list | grep -q "user_default"; then
+            blender --command extension repo-add user_default \
+              --name "User Default" \
+              --directory "$RUNNER_TEMP/blender-user-default"
+          fi
+          blender --command extension install-file -r user_default -e \
+            "$RUNNER_TEMP/mpfb-2.0.18.zip"
+      - name: Create clean Blender source-project scaffold
+        run: |
+          blender --background --factory-startup \
+            --python tools/blender53/myriam_pipeline/bootstrap_project.py \
+            -- --output "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend"
+      - name: Generate full-3D Myriam base mesh and aligned game_engine body rig
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            --python tools/blender53/myriam_pipeline/mpfb_base.py \
+            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+               --report "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json"
+      - name: Reopen and validate saved Blender project and MPFB base
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            --python tools/blender53/myriam_pipeline/validate_project.py
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/validate_mpfb_base.py
+          cp "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
+          cp "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            "$GITHUB_WORKSPACE/Myriam_MPFB_Base.blend"
+          cp "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json" \
+            "$GITHUB_WORKSPACE/Myriam_MPFB_Base_Report.json"
+      - name: Validate saved aligned game_engine body rig and weight budget
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/test_game_engine_rig.py \
+            -- --report "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json"
+          cp "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json" \
+            "$GITHUB_WORKSPACE/Myriam_Runtime_Rig_Test_Report.json"
+      - name: Build volumetric Myriam head feature prototype
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/myriam_head_features.py \
+            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+               --report "$RUNNER_TEMP/Myriam_Head_Feature_Report.json"
+      - name: Reopen and validate head feature prototype
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+            --python tools/blender53/myriam_pipeline/validate_head_features.py \
+            -- --report "$RUNNER_TEMP/Myriam_Head_Feature_Validation.json"
+          cp "$RUNNER_TEMP/Myriam_Head_Prototype.blend" "$GITHUB_WORKSPACE/"
+          cp "$RUNNER_TEMP/Myriam_Head_Feature_Report.json" "$GITHUB_WORKSPACE/"
+          cp "$RUNNER_TEMP/Myriam_Head_Feature_Validation.json" "$GITHUB_WORKSPACE/"
+      - name: Render volumetric head prototype review views with CPU Cycles
+        continue-on-error: true
+        run: |
+          set +e
+          blender --background "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+            --python tools/blender53/myriam_pipeline/render_preview.py \
+            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.png" --head-closeup
+          render_status=$?
+          for preview in "$RUNNER_TEMP"/Myriam_Head_Prototype*.png; do
+            if [ -f "$preview" ]; then
+              cp "$preview" "$GITHUB_WORKSPACE/"
+            fi
+          done
+          exit $render_status
+      - name: Render MPFB base review views with CPU Cycles
+        continue-on-error: true
+        run: |
+          set +e
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/render_preview.py \
+            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.png"
+          render_status=$?
+          for preview in "$RUNNER_TEMP"/Myriam_MPFB_Base*.png; do
+            if [ -f "$preview" ]; then
+              cp "$preview" "$GITHUB_WORKSPACE/"
+            fi
+          done
+          exit $render_status
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Myriam-Blender-5.3-3D-Head-Prototype
+          path: |
+            Myriam_Character_Pipeline_Blender_5_3.zip
+            Myriam_Blender_5_3_Project_Scaffold.blend
+            Myriam_MPFB_Base.blend
+            Myriam_MPFB_Base_Report.json
+            Myriam_Runtime_Rig_Test_Report.json
+            Myriam_Head_Prototype.blend
+            Myriam_Head_Feature_Report.json
+            Myriam_Head_Feature_Validation.json
+            Myriam_Head_Prototype*.png
+            Myriam_MPFB_Base*.png
+          if-no-files-found: warn
+          retention-days: 14

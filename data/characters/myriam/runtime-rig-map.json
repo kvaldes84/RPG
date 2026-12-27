@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "characterId": "myriam-sheltear",
+  "status": "base_rig_mapping_root_policy_and_weight_reduction_verified_custom_bones_pending",
+  "sourceRig": {
+    "provider": "MPFB",
+    "preset": "game_engine",
+    "boneCount": 53,
+    "maxInfluencesBeforeReduction": 7,
+    "maxInfluencesAfterReduction": 4
+  },
+  "sourceBoneToRuntimeBone": {
+    "Root": "root",
+    "pelvis": "pelvis",
+    "spine_01": "spine_01",
+    "spine_02": "spine_02",
+    "spine_03": "chest",
+    "clavicle_l": "clavicle_l",
+    "upperarm_l": "upper_arm_l",
+    "lowerarm_l": "forearm_l",
+    "hand_l": "hand_l",
+    "index_01_l": "index_01_l",
+    "index_02_l": "index_02_l",
+    "index_03_l": "index_03_l",
+    "middle_01_l": "middle_01_l",
+    "middle_02_l": "middle_02_l",
+    "middle_03_l": "middle_03_l",
+    "pinky_01_l": "pinky_01_l",
+    "pinky_02_l": "pinky_02_l",
+    "pinky_03_l": "pinky_03_l",
+    "ring_01_l": "ring_01_l",
+    "ring_02_l": "ring_02_l",
+    "ring_03_l": "ring_03_l",
+    "thumb_01_l": "thumb_01_l",
+    "thumb_02_l": "thumb_02_l",
+    "thumb_03_l": "thumb_03_l",
+    "clavicle_r": "clavicle_r",
+    "upperarm_r": "upper_arm_r",
+    "lowerarm_r": "forearm_r",
+    "hand_r": "hand_r",
+    "index_01_r": "index_01_r",
+    "index_02_r": "index_02_r",
+    "index_03_r": "index_03_r",
+    "middle_01_r": "middle_01_r",
+    "middle_02_r": "middle_02_r",
+    "middle_03_r": "middle_03_r",
+    "pinky_01_r": "pinky_01_r",
+    "pinky_02_r": "pinky_02_r",
+    "pinky_03_r": "pinky_03_r",
+    "ring_01_r": "ring_01_r",
+    "ring_02_r": "ring_02_r",
+    "ring_03_r": "ring_03_r",
+    "thumb_01_r": "thumb_01_r",
+    "thumb_02_r": "thumb_02_r",
+    "thumb_03_r": "thumb_03_r",
+    "neck_01": "neck",
+    "head": "head",
+    "thigh_l": "thigh_l",
+    "calf_l": "calf_l",
+    "foot_l": "foot_l",
+    "ball_l": "toe_l",
+    "thigh_r": "thigh_r",
+    "calf_r": "calf_r",
+    "foot_r": "foot_r",
+    "ball_r": "toe_r"
+  },
+  "customDeformBones": [
+    {
+      "name": "jaw",
+      "parent": "head",
+      "weightSource": "custom lower-jaw vertex selection and painted weights; do not import MPFB default jaw group",
+      "restPose": {
+        "head": [
+          0,
+          -0.05643,
+          0.70325
+        ],
+        "tail": [
+          0,
+          -0.1069,
+          0.6255
+        ],
+        "coordinateSpace": "MPFB armature-local reference coordinates"
+      },
+      "restPoseStatus": "unverified_reference_only",
+      "restPoseNote": "These coordinates are the fallback reference from MPFB rig.default.json, not the malformed generated jaw bone. Recalculate and validate against Myriam's actual lower-jaw surface before building the runtime jaw bone."
+    },
+    {
+      "name": "tail_01",
+      "parent": "pelvis"
+    },
+    {
+      "name": "tail_02",
+      "parent": "tail_01"
+    },
+    {
+      "name": "tail_03",
+      "parent": "tail_02"
+    },
+    {
+      "name": "tail_04",
+      "parent": "tail_03"
+    },
+    {
+      "name": "pony_01",
+      "parent": "head"
+    },
+    {
+      "name": "pony_02",
+      "parent": "pony_01"
+    },
+    {
+      "name": "pony_03",
+      "parent": "pony_02"
+    },
+    {
+      "name": "scarf_l_01",
+      "parent": "pelvis"
+    },
+    {
+      "name": "scarf_l_02",
+      "parent": "scarf_l_01"
+    },
+    {
+      "name": "scarf_l_03",
+      "parent": "scarf_l_02"
+    },
+    {
+      "name": "scarf_r_01",
+      "parent": "pelvis"
+    },
+    {
+      "name": "scarf_r_02",
+      "parent": "scarf_r_01"
+    },
+    {
+      "name": "scarf_r_03",
+      "parent": "scarf_r_02"
+    }
+  ],
+  "nonDeformBones": [
+    {
+      "name": "root",
+      "parent": null,
+      "sourceBone": "Root",
+      "weightTransferTo": "pelvis"
+    },
+    {
+      "name": "eye_l",
+      "parent": "head",
+      "placement": {
+        "head": [
+          0.02889,
+          -0.11808,
+          0.73551
+        ],
+        "tail": [
+          0.03067,
+          -0.15606,
+          0.73256
+        ]
+      },
+      "placementSource": "explicit CUBE joint markers from MPFB rig.default.json; not the generated default armature"
+    },
+    {
+      "name": "eye_r",
+      "parent": "head",
+      "placement": {
+        "head": [
+          -0.02889,
+          -0.11808,
+          0.73551
+        ],
+        "tail": [
+          -0.03067,
+          -0.15606,
+          0.73256
+        ]
+      },
+      "placementSource": "explicit CUBE joint markers from MPFB rig.default.json; not the generated default armature"
+    }
+  ],
+  "weightReduction": {
+    "algorithm": "keep_top_4_bone_weights_per_vertex_then_renormalize",
+    "tested": true,
+    "fullVertexCoverage": true,
+    "maxInfluences": 4,
+    "maxWeightSumError": 0
+  },
+  "exportNotes": [
+    "The 163-bone MPFB default rig is authoring-only and is not exported.",
+    "The 53-bone game_engine rig is the runtime body base.",
+    "Facial shape keys are generated from the authoring facial rig.",
+    "Remove or apply MPFB helper geometry and mask modifiers before export."
+  ],
+  "sourceBoneWeightTransfers": {
+    "Root": "pelvis"
+  },
+  "omittedBones": [
+    {
+      "name": "wrist_l/wrist_r",
+      "reason": "The runtime hand bones begin at the wrist joint; an extra deform bone is not required unless later deformation tests show a defect."
+    },
+    {
+      "name": "ankle_l/ankle_r",
+      "reason": "The runtime foot bones begin at the ankle joint; an extra deform bone is not required unless later deformation tests show a defect."
+    }
+  ],
+  "rejectedPresetPolicy": "Do not instantiate MPFB default rig. Explicit eye/jaw reference coordinates from its JSON may be used only as static placement data.",
+  "armatureAlignment": {
+    "method": "uniform-scale-and-translation",
+    "fit": "align game_engine skeleton rest-height bounds to visible body mesh world-height bounds; center X/Y; preserve mesh world transform",
+    "applyBeforeWeightReduction": true,
+    "exportRequirement": "bake armature object transform into rest skeleton before GLB export",
+    "status": "verified_in_blender_5_3",
+    "lastMeasured": {
+      "uniformScale": 0.8118895,
+      "translation": [
+        0,
+        0.0268441,
+        0.6566478
+      ],
+      "meshWorldHeightMeters": 1.3425,
+      "armatureSpaceBoundsZ": [
+        -0.80879,
+        0.84481
+      ],
+      "boneRestBoundsZ": [
+        -0.80879,
+        0.84481
+      ],
+      "toleranceMeters": 0.05
+    }
+  }
+}
