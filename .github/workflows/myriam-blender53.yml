@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: myriam-blender53-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -35,13 +35,20 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compile extension and Blender scripts
         run: python -m compileall -q tools/blender53/myriam_pipeline
+      - name: Cache Blender 5.3.0 archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-5.3.0.tar.xz
+          key: blender-5.3.0-linux-x64-v1
       - name: Install Blender 5.3.0
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libgl1 libglu1-mesa libsm6 libice6 libxkbcommon0
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
-            https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz \
-            --output "$RUNNER_TEMP/blender-5.3.0.tar.xz"
+          if [ ! -s "$RUNNER_TEMP/blender-5.3.0.tar.xz" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+              https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz \
+              --output "$RUNNER_TEMP/blender-5.3.0.tar.xz"
+          fi
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
             https://mirror.blender.org/release/Blender5.3/blender-5.3.0.sha256 \
             --output "$RUNNER_TEMP/blender-5.3.0.sha256"
@@ -87,7 +94,7 @@ jobs:
           blender --background --factory-startup \
             --python tools/blender53/myriam_pipeline/bootstrap_project.py \
             -- --output "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend"
-      - name: Generate full-3D Myriam base mesh and facial authoring rig
+      - name: Generate full-3D Myriam base mesh and aligned game_engine body rig
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             --python tools/blender53/myriam_pipeline/mpfb_base.py \
@@ -105,7 +112,7 @@ jobs:
             "$GITHUB_WORKSPACE/Myriam_MPFB_Base.blend"
           cp "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json" \
             "$GITHUB_WORKSPACE/Myriam_MPFB_Base_Report.json"
-      - name: Test lightweight MPFB runtime rig and weight budget
+      - name: Validate saved aligned game_engine body rig and weight budget
         run: |
           blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
             --python tools/blender53/myriam_pipeline/test_game_engine_rig.py \
