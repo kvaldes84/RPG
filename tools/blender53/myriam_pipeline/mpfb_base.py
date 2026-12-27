@@ -181,12 +181,33 @@ def generate_base():
     bounds = _world_bounds(basemesh)
     height = bounds[5] - bounds[4]
     scene["myriam_base_mesh_height_m"] = round(height, 4)
+    bone_names = [bone.name for bone in armature.data.bones]
+    bone_group_indices = {
+        group.index for group in basemesh.vertex_groups
+        if group.name in armature.data.bones
+    }
+    max_bone_influences = 0
+    weighted_vertices = 0
+    for vertex in basemesh.data.vertices:
+        influences = [
+            item for item in vertex.groups
+            if item.group in bone_group_indices and item.weight > 1e-5
+        ]
+        max_bone_influences = max(max_bone_influences, len(influences))
+        weighted_vertices += int(bool(influences))
     return basemesh, armature, {
         "vertices": len(basemesh.data.vertices),
         "faces": len(basemesh.data.polygons),
         "uv_layers": len(basemesh.data.uv_layers),
         "vertex_groups": len(basemesh.vertex_groups),
+        "vertex_group_names": [group.name for group in basemesh.vertex_groups],
         "bones": len(armature.data.bones),
+        "bone_names": bone_names,
+        "deform_bones": [bone.name for bone in armature.data.bones if bone.use_deform],
+        "nondeform_bones": [bone.name for bone in armature.data.bones if not bone.use_deform],
+        "weighted_vertices": weighted_vertices,
+        "weight_coverage": round(weighted_vertices / max(1, len(basemesh.data.vertices)), 4),
+        "max_bone_influences": max_bone_influences,
         "height_m": round(height, 4),
         "bounds": [round(v, 4) for v in bounds],
         "targets": loaded_targets,
