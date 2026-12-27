@@ -21,8 +21,10 @@ MPFB_VERSION = "2.0.18"
 MYRIAM_TARGETS = {
     "head-scale-horiz-incr": 0.28,
     "head-scale-vert-incr": 0.34,
-    "eye-scale-incr": 0.42,
-    "eye-height2-incr": 0.34,
+    "l-eye-scale-incr": 0.42,
+    "r-eye-scale-incr": 0.42,
+    "l-eye-height2-incr": 0.34,
+    "r-eye-height2-incr": 0.34,
     "nose-scale-horiz-decr": 0.65,
     "nose-scale-depth-decr": 0.60,
     "chin-triangle": 0.42,
@@ -118,9 +120,12 @@ def generate_base():
     # Apply the stylization targets while the mesh is still unrigged.
     loaded_targets = []
     for target_name, weight in MYRIAM_TARGETS.items():
-        target_path = Path(TargetService.target_full_path(target_name))
+        resolved_target = TargetService.target_full_path(target_name)
+        if not resolved_target:
+            raise FileNotFoundError(f"MPFB target lookup failed: {target_name}")
+        target_path = Path(resolved_target)
         if not target_path.is_file():
-            raise FileNotFoundError(f"Missing pinned MPFB target: {target_name}")
+            raise FileNotFoundError(f"Missing pinned MPFB target file: {target_name} ({target_path})")
         TargetService.load_target(basemesh, str(target_path), weight=weight)
         loaded_targets.append(target_name)
     bpy.ops.object.select_all(action="DESELECT")
