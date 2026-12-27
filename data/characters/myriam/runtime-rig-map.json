@@ -81,7 +81,9 @@
           0.6255
         ],
         "coordinateSpace": "MPFB armature-local reference coordinates"
-      }
+      },
+      "restPoseStatus": "unverified_reference_only",
+      "restPoseNote": "These coordinates are the fallback reference from MPFB rig.default.json, not the malformed generated jaw bone. Recalculate and validate against Myriam's actual lower-jaw surface before building the runtime jaw bone."
     },
     {
       "name": "tail_01",
