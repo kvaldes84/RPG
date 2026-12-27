@@ -62,12 +62,25 @@ def _set_curve_origin(obj, anchor_world):
     obj.location = anchor
 
 
-def _parent_to_bone(obj, armature, bone_name):
+def _attach_to_bone(obj, armature, "head"):
+    """Attach a rigid feature through a one-bone armature skin, not fragile bone parenting."""
+    if obj.type == "CURVE":
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.convert(target="MESH")
+        obj.select_set(False)
     world_matrix = obj.matrix_world.copy()
     obj.parent = armature
-    obj.parent_type = "BONE"
-    obj.parent_bone = bone_name
+    obj.parent_type = "OBJECT"
     obj.matrix_world = world_matrix
+    if obj.type != "MESH":
+        raise RuntimeError(f"{obj.name} must be mesh geometry before rig attachment.")
+    group = obj.vertex_groups.new(name=bone_name)
+    if obj.data.vertices:
+        group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    modifier = obj.modifiers.new("Myriam_Head_Attachment", "ARMATURE")
+    modifier.object = armature
+    modifier.use_deform_preserve_volume = True
 
 
 def _world_from_armature(armature, coordinates):
@@ -169,7 +182,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
     solidify.thickness = 0.0018
     subdiv = eye.modifiers.new("Sclera_Smooth", "SUBSURF")
     subdiv.levels = 1
-    _parent_to_bone(eye, armature, bone_name)
+    _attach_to_bone(eye, armature, "head")
 
     def make_disc(label, disc_center, radius_x, radius_z, material, depth=0.0012, segments=40):
         verts = [tuple(disc_center + normal * depth)]
@@ -202,7 +215,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         _set_mesh_origin(obj, disc_center)
         for poly in data.polygons:
             poly.use_smooth = True
-        _parent_to_bone(obj, armature, bone_name)
+        _attach_to_bone(obj, armature, bone_name)
         return obj
 
     # Large amber iris, vertical slit pupil, and restrained anime highlights.
@@ -236,7 +249,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         anchor = sum((Vector(point) for point in points), Vector()) / len(points)
         _set_curve_origin(obj, anchor)
         obj.data.materials.append(material)
-        _parent_to_bone(obj, armature, bone_name)
+        _attach_to_bone(obj, armature, bone_name)
         return obj
 
     upper_points = []
@@ -266,7 +279,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         lash_obj = bpy.data.objects.new(f"Myriam_{bone_name}_Lash_{lash_index}", lash_mesh)
         collection.objects.link(lash_obj)
         _set_mesh_origin(lash_obj, base)
-        _parent_to_bone(lash_obj, armature, bone_name)
+        _attach_to_bone(lash_obj, armature, "head")
         lash_objects.append(lash_obj)
 
     return {
@@ -334,7 +347,7 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
     for polygon, material_index in zip(mesh.polygons, material_ids):
         polygon.material_index = material_index
         polygon.use_smooth = True
-    _parent_to_bone(obj, armature, "head")
+    _attach_to_bone(obj, armature, "head")
     return obj
 
 
@@ -394,7 +407,7 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
     mouth_anchor = sum((Vector(point) for point in points), Vector()) / len(points)
     _set_curve_origin(mouth, mouth_anchor)
     curve.materials.append(mouth_material)
-    _parent_to_bone(mouth, armature, "head")
+    _attach_to_bone(mouth, armature, "head")
 
     # A small fang at the raised corner, built as tapered custom geometry.
     fang_base = points[-2] + Vector((0, 0, -0.001))
@@ -414,7 +427,7 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
     fang = bpy.data.objects.new("Myriam_Small_Fang", mesh)
     collection.objects.link(fang)
     _set_mesh_origin(fang, fang_base)
-    _parent_to_bone(fang, armature, "head")
+    _attach_to_bone(fang, armature, "head")
     return {"smirk_points": len(points), "fang": fang.name}
 
 
