@@ -131,7 +131,7 @@ def generate_base():
     bpy.ops.object.select_all(action="DESELECT")
     basemesh.select_set(True)
     bpy.context.view_layer.objects.active = basemesh
-    TargetService.bake_targets(basemesh, delete_all=True)
+    TargetService.bake_targets(basemesh)
 
     # Use MPFB's complete facial/body rig as the authoring foundation.
     armature = HumanService.add_builtin_rig(basemesh, "default", import_weights=True)
