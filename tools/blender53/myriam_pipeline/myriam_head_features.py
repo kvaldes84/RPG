@@ -164,7 +164,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
             v = iv / v_steps
             x = (u - 0.5) * width
             z = lower + (upper - lower) * v
-            bulge = 0.0045 * math.sin(math.pi * u) * math.sin(math.pi * v)
+            bulge = 0.0015 * math.sin(math.pi * u) * math.sin(math.pi * v)
             point = center + right * x + up * z + normal * bulge
             vertices.append(tuple(point))
     row = v_steps + 1
@@ -184,7 +184,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
     for polygon in mesh.polygons:
         polygon.use_smooth = True
     solidify = eye.modifiers.new("Sclera_Thickness", "SOLIDIFY")
-    solidify.thickness = 0.0018
+    solidify.thickness = 0.0010
     subdiv = eye.modifiers.new("Sclera_Smooth", "SUBSURF")
     subdiv.levels = 1
     _attach_to_bone(eye, armature, "head")
@@ -224,19 +224,19 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         return obj
 
     # Large amber iris, vertical slit pupil, and restrained anime highlights.
-    iris_center = center + up * (-0.0015) + normal * 0.006
-    make_disc(f"Myriam_{bone_name}_Iris", iris_center, 0.0135, 0.0145, iris, 0.0014)
-    pupil_center = iris_center + normal * 0.002
-    make_disc(f"Myriam_{bone_name}_SlitPupil", pupil_center, 0.0027, 0.0085, pupil, 0.0016)
+    iris_center = center + up * (-0.0015) + normal * 0.0025
+    make_disc(f"Myriam_{bone_name}_Iris", iris_center, 0.0105, 0.0115, iris, 0.0008)
+    pupil_center = iris_center + normal * 0.001
+    make_disc(f"Myriam_{bone_name}_SlitPupil", pupil_center, 0.0020, 0.0065, pupil, 0.0006)
     make_disc(
         f"Myriam_{bone_name}_Highlight_Main",
-        iris_center + right * (-0.0045) + up * 0.006 + normal * 0.003,
-        0.0033, 0.0040, highlight, 0.0018, 28
+        iris_center + right * (-0.0045) + up * 0.006 + normal * 0.0015,
+        0.0022, 0.0028, highlight, 0.0005, 28
     )
     make_disc(
         f"Myriam_{bone_name}_Highlight_Secondary",
-        iris_center + right * 0.0045 + up * (-0.005) + normal * 0.003,
-        0.0015, 0.0018, highlight, 0.0018, 20
+        iris_center + right * 0.0045 + up * (-0.005) + normal * 0.0015,
+        0.0012, 0.0014, highlight, 0.0005, 20
     )
 
     def curve_line(label, points, material, thickness):
@@ -267,15 +267,15 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         lower = -height * 0.44 * shape + 0.001
         # Slightly lowered upper lid gives Myriam her half-lidded expression.
         upper -= 0.004 * shape
-        upper_points.append(tuple(center + right * x + up * upper + normal * 0.004))
-        lower_points.append(tuple(center + right * x + up * lower + normal * 0.003))
+        upper_points.append(tuple(center + right * x + up * upper + normal * 0.0015))
+        lower_points.append(tuple(center + right * x + up * lower + normal * 0.0010))
     curve_line(f"Myriam_{bone_name}_UpperLiner", upper_points, outline, 0.0016)
     curve_line(f"Myriam_{bone_name}_LowerLid", lower_points, outline, 0.0007)
 
     # Two outer lashes, shaped as tapered triangular ribbons.
     lash_objects = []
     for lash_index, (x_sign, z_sign) in enumerate(((1, 1), (1, -1))):
-        base = center + right * (x_sign * width * 0.46) + up * (z_sign * 0.002) + normal * 0.004
+        base = center + right * (x_sign * width * 0.46) + up * (z_sign * 0.002) + normal * 0.0015
         tip = base + right * (x_sign * 0.012) + up * (z_sign * 0.009)
         inner = base + up * (z_sign * 0.002)
         lash_mesh = bpy.data.meshes.new(f"{bone_name}_Lash_{lash_index}_Mesh")
@@ -298,11 +298,11 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
 
 def _create_swept_horn(collection, armature, name, side, garnet, gold):
     armature_points = [
-        Vector((side * 0.055, 0.003, 0.822)),
-        Vector((side * 0.062, 0.030, 0.846)),
-        Vector((side * 0.071, 0.066, 0.875)),
-        Vector((side * 0.078, 0.108, 0.894)),
-        Vector((side * 0.081, 0.151, 0.902)),
+        Vector((side * 0.065, 0.000, 0.818)),
+        Vector((side * 0.076, 0.035, 0.840)),
+        Vector((side * 0.090, 0.085, 0.855)),
+        Vector((side * 0.105, 0.145, 0.860)),
+        Vector((side * 0.110, 0.205, 0.850)),
     ]
     points = [_world_from_armature(armature, point) for point in armature_points]
     ring_count, radial_count = 13, 12
@@ -321,7 +321,7 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
         if side_axis.length < 1e-5:
             side_axis = tangent.cross(Vector((0, 1, 0))).normalized()
         up_axis = side_axis.cross(tangent).normalized()
-        radius = 0.014 * ((1.0 - t) ** 1.15) + 0.00045
+        radius = 0.017 * ((1.0 - t) ** 1.15) + 0.00045
         for radial in range(radial_count):
             angle = (2 * math.pi * radial) / radial_count
             offset = side_axis * (math.cos(angle) * radius) + up_axis * (math.sin(angle) * radius * 0.82)
@@ -377,9 +377,9 @@ def _point_ears(body, armature):
             continue
         armature_point = inverse_armature @ (body.matrix_world @ vertex.co)
         side = 1.0 if armature_point.x >= 0 else -1.0
-        taper = max(0.0, min(1.0, (abs(armature_point.x) - 0.073) / 0.030))
+        taper = max(0.0, min(1.0, (abs(armature_point.x) - 0.066) / 0.037))
         taper = taper * taper * weight
-        moved = armature_point + Vector((side * 0.031 * taper, -0.003 * taper, 0.017 * taper))
+        moved = armature_point + Vector((side * 0.050 * taper, -0.005 * taper, 0.025 * taper))
         world_point = armature.matrix_world @ moved
         key.data[vertex.index].co = inverse_body @ world_point
     key.value = 1.0
@@ -475,11 +475,11 @@ def build(output_path, report_path):
         origin_world = armature.matrix_world @ bone.head_local
         direction_world = (armature.matrix_world.to_3x3() @ (bone.tail_local - bone.head_local)).normalized()
         surface, normal, face_index = _raycast_surface(body, origin_world, direction_world)
-        eye_center = surface + normal * 0.002
+        eye_center = surface + normal * 0.0008
         eye_reports.append(
             _make_almond_eye(
                 eye_collection, armature, bone_name, eye_center, normal,
-                width=0.046, height=0.034,
+                width=0.043, height=0.028,
                 materials=(sclera, iris, pupil, highlight, outline),
             )
         )
