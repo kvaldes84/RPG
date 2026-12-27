@@ -65,3 +65,16 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 - [MPFB 2.0.18 release notes](https://download.makehumancommunity.org/mpfb/releases/release_2018.html) — Blender 5.x EEVEE and hair-editor compatibility changes.
 - [Blender 5.3 extension command-line arguments](https://docs.blender.org/manual/en/5.3/advanced/command_line/extension_arguments.html) — build, validate, install-file, and repository commands.
 - [Blender 5.3 glTF 2.0 manual](https://docs.blender.org/manual/en/5.3/addons/import_export/scene_gltf2.html) — runtime export target.
+
+## Verified MPFB base milestone
+
+Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
+
+- 19,158 mesh vertices and 18,486 polygons.
+- 1 UV layer.
+- 153 vertex groups and 163 authoring-rig bones.
+- Measured base-mesh height: 1.3392 m. This is only the generator's current scale, not Myriam's approved canonical height.
+- The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
+- Front, side, rear, and three-quarter CPU Cycles renders completed.
+
+This is a topology/weight/rig foundation only. It is not an approved Myriam appearance and must not be presented as final character art.
