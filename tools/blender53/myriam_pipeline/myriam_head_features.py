@@ -117,7 +117,7 @@ def _add_eye_bones(armature, mapping):
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def _raycast_surface(body, origin_world, direction_world):
+def _raycast_surface(body, origin_world, direction_world, align_normal_to_ray=True):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     evaluated = body.evaluated_get(depsgraph)
     origin_local = body.matrix_world.inverted() @ origin_world
@@ -134,7 +134,7 @@ def _raycast_surface(body, origin_world, direction_world):
     world_location = body.matrix_world @ location
     normal_matrix = body.matrix_world.to_3x3().inverted().transposed()
     world_normal = (normal_matrix @ normal).normalized()
-    if world_normal.dot(direction_world) < 0:
+    if align_normal_to_ray and world_normal.dot(direction_world) < 0:
         world_normal.negate()
     return world_location, world_normal, face_index
 
@@ -300,7 +300,9 @@ def _create_swept_horn(collection, body, armature, name, side, garnet, gold):
     # Cast inward from outside the skull so both horn bases sit on the actual scalp surface.
     ray_origin = _world_from_armature(armature, (side * 0.15, -0.005, 0.818))
     ray_direction = armature.matrix_world.to_3x3() @ Vector((-side, 0, 0))
-    surface, surface_normal, _face_index = _raycast_surface(body, ray_origin, ray_direction)
+    surface, surface_normal, _face_index = _raycast_surface(
+        body, ray_origin, ray_direction, align_normal_to_ray=False
+    )
     inverse_armature = armature.matrix_world.inverted()
     base = inverse_armature @ (surface - surface_normal * 0.007)
     normal_armature = (inverse_armature.to_3x3() @ surface_normal).normalized()
