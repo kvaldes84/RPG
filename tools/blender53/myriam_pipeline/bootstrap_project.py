@@ -28,12 +28,13 @@ COLLECTIONS = (
     "90_EXPORT",
 )
 PROJECT_ROOT_COLLECTION = "MYRIAM_3D"
+# Blender authoring convention: Z-up, character faces -Y.
 CAMERAS = {
-    "CAM_FRONT": (0.0, 0.82, 5.0),
-    "CAM_SIDE": (5.0, 0.82, 0.0),
-    "CAM_BACK": (0.0, 0.82, -5.0),
-    "CAM_THREE_QUARTER": (3.6, 1.15, 4.2),
-    "CAM_PORTRAIT": (0.0, 1.28, 3.0),
+    "CAM_FRONT": (0.0, -5.0, 0.82),
+    "CAM_SIDE": (5.0, 0.0, 0.82),
+    "CAM_BACK": (0.0, 5.0, 0.82),
+    "CAM_THREE_QUARTER": (3.6, -4.2, 1.15),
+    "CAM_PORTRAIT": (0.0, -3.0, 1.28),
 }
 
 
@@ -127,7 +128,7 @@ def create_project_scene():
         obj["reference_status"] = "awaiting approved image assignment"
         collections["00_REFERENCES"].objects.link(obj)
 
-    target = (0.0, 0.82, 0.0)
+    target = (0.0, 0.0, 0.82)
     cameras = {}
     for name, position in CAMERAS.items():
         cameras[name] = _create_camera(
@@ -140,15 +141,15 @@ def create_project_scene():
     scene.camera = cameras["CAM_FRONT"]
 
     _create_area_light(
-        collections["09_STUDIO_LIGHTS"], "LIGHT_KEY", (3.0, 4.0, 4.0),
+        collections["09_STUDIO_LIGHTS"], "LIGHT_KEY", (3.0, -4.0, 4.0),
         target, 900, 4.0, (1.0, 0.82, 0.68)
     )
     _create_area_light(
-        collections["09_STUDIO_LIGHTS"], "LIGHT_FILL", (-3.0, 2.0, 2.0),
+        collections["09_STUDIO_LIGHTS"], "LIGHT_FILL", (-3.0, -2.0, 2.0),
         target, 500, 3.5, (0.62, 0.75, 1.0)
     )
     _create_area_light(
-        collections["09_STUDIO_LIGHTS"], "LIGHT_RIM", (0.0, 3.0, -3.0),
+        collections["09_STUDIO_LIGHTS"], "LIGHT_RIM", (0.0, 3.0, 3.0),
         target, 1100, 2.5, (1.0, 0.55, 0.28)
     )
 
