@@ -58,11 +58,38 @@ def main(argv=None):
 
     expected_parent = {
         "Myriam_eye_l_Sclera": "head",
+        "Myriam_eye_l_Iris": "head",
+        "Myriam_eye_l_SlitPupil": "head",
+        "Myriam_eye_l_Highlight_Main": "head",
+        "Myriam_eye_l_Highlight_Secondary": "head",
+        "Myriam_eye_l_UpperLid": "head",
+        "Myriam_eye_l_UpperLiner": "head",
+        "Myriam_eye_l_LowerLid": "head",
+        "Myriam_eye_l_Brow": "head",
+        "Myriam_eye_l_Lash_0": "head",
+        "Myriam_eye_l_Lash_1": "head",
         "Myriam_eye_r_Sclera": "head",
+        "Myriam_eye_r_Iris": "head",
+        "Myriam_eye_r_SlitPupil": "head",
+        "Myriam_eye_r_Highlight_Main": "head",
+        "Myriam_eye_r_Highlight_Secondary": "head",
+        "Myriam_eye_r_UpperLid": "head",
+        "Myriam_eye_r_UpperLiner": "head",
+        "Myriam_eye_r_LowerLid": "head",
+        "Myriam_eye_r_Brow": "head",
+        "Myriam_eye_r_Lash_0": "head",
+        "Myriam_eye_r_Lash_1": "head",
         "Myriam_Horn_Left": "head",
         "Myriam_Horn_Right": "head",
         "Myriam_Smirk": "head",
         "Myriam_Small_Fang": "head",
+        "Myriam_Freckle_L_01": "head",
+        "Myriam_Freckle_L_02": "head",
+        "Myriam_Freckle_L_03": "head",
+        "Myriam_Freckle_R_01": "head",
+        "Myriam_Freckle_R_02": "head",
+        "Myriam_Freckle_R_03": "head",
+        "Myriam_LeftEye_BeautyMark": "head",
     }
     feature_bounds = {}
     for object_name, bone_name in expected_parent.items():
@@ -87,6 +114,8 @@ def main(argv=None):
             raise RuntimeError(f"{object_name} is not positioned on the lower face: {bounds}.")
         if object_name in {"Myriam_Smirk", "Myriam_Small_Fang"} and (bounds[2] > -0.10 or bounds[3] < -0.18):
             raise RuntimeError(f"{object_name} is not positioned on the front of the lower face: {bounds}.")
+        if ("Freckle" in object_name or "BeautyMark" in object_name) and (bounds[4] < 1.10 or bounds[5] > 1.30 or bounds[2] > -0.10 or bounds[3] < -0.18):
+            raise RuntimeError(f"{object_name} is not positioned on the cheek surface: {bounds}.")
 
     if not any(mod.type == "ARMATURE" and mod.object == armature for mod in body.modifiers):
         raise RuntimeError("Base body lost its armature modifier.")
