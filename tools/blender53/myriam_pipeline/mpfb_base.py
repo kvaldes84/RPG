@@ -101,8 +101,7 @@ def generate_base():
         "cupsize": 0.28,
         "firmness": 0.50,
     })
-    # Do not encode an ethnicity as a character identity; leave the neutral base mix.
-    macro["race"] = {"asian": 0.33, "caucasian": 0.34, "african": 0.33}
+    # Keep MPFB's neutral default macro mix; character identity is established by sculpt and art direction.
 
     basemesh = HumanService.create_human(
         mask_helpers=True,
