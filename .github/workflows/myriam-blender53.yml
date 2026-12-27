@@ -29,7 +29,7 @@ jobs:
       - name: Validate full 3D character contract tests
         working-directory: tools/blender53/myriam_pipeline
         run: python -m unittest discover -s tests -v
-      - name: Compile extension source
+      - name: Compile extension and Blender scripts
         run: python -m compileall -q tools/blender53/myriam_pipeline
       - name: Install Blender 5.3.0
         run: |
@@ -47,12 +47,25 @@ jobs:
           blender --command extension build \
             --source-dir tools/blender53/myriam_pipeline \
             --output-filepath "$GITHUB_WORKSPACE/Myriam_Character_Pipeline_Blender_5_3.zip"
-      - name: Smoke-test add-on registration in Blender 5.3
+      - name: Smoke-test add-on registration and contract loading
         run: |
-          blender --background --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import bpy; import myriam_pipeline; contract = myriam_pipeline.load_character_contract(Path.cwd()); assert contract['productionTarget'] == 'full-3d'; myriam_pipeline.register(); assert hasattr(bpy.types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam 3D contract and add-on registration smoke test passed')"
+          blender --background --factory-startup --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import bpy; import myriam_pipeline; contract = myriam_pipeline.load_character_contract(Path.cwd()); assert contract['productionTarget'] == 'full-3d'; myriam_pipeline.register(); assert hasattr(bpy.types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam 3D contract and add-on registration smoke test passed')"
+      - name: Create clean Blender source-project scaffold
+        run: |
+          blender --background --factory-startup \
+            --python tools/blender53/myriam_pipeline/bootstrap_project.py \
+            -- --output "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend"
+      - name: Reopen and validate saved Blender project
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            --python tools/blender53/myriam_pipeline/validate_project.py
+          cp "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
       - uses: actions/upload-artifact@v4
         with:
-          name: Myriam-Character-Pipeline-Blender-5.3
-          path: Myriam_Character_Pipeline_Blender_5_3.zip
+          name: Myriam-Blender-5.3-Production-Starter
+          path: |
+            Myriam_Character_Pipeline_Blender_5_3.zip
+            Myriam_Blender_5_3_Project_Scaffold.blend
           if-no-files-found: error
           retention-days: 14
