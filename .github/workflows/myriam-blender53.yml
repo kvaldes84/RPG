@@ -26,27 +26,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate pure-Python contract and repository data
+      - name: Validate legacy contract regression tests
         working-directory: tools/blender53/myriam_pipeline
         run: python -m unittest discover -s tests -v
-      - name: Compile extension source without importing Blender
+      - name: Compile extension source
         run: python -m compileall -q tools/blender53/myriam_pipeline
-      - name: Validate Blender extension manifest
+      - name: Install Blender 5.3.0
         run: |
-          python - <<'PY'
-          import tomllib
-          from pathlib import Path
-          path = Path("tools/blender53/myriam_pipeline/blender_manifest.toml")
-          manifest = tomllib.loads(path.read_text(encoding="utf-8"))
-          assert manifest["id"] == "myriam_pipeline"
-          assert manifest["blender_version_min"] == "5.3.0"
-          assert manifest["type"] == "add-on"
-          print("Extension manifest valid.")
-          PY
-      - name: Package Blender extension
+          sudo apt-get update
+          sudo apt-get install -y libx11-6 libxxf86vm1 libxfixes3 libxi6 libxrender1 libgl1 libglu1-mesa libsm6 libice6 libxkbcommon0
+          curl --fail --location --retry 3 \
+            https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz \
+            --output "$RUNNER_TEMP/blender-5.3.0.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender-5.3.0.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-5.3.0-linux-x64" >> "$GITHUB_PATH"
+      - name: Validate extension with Blender 5.3
+        run: blender --background --command extension validate tools/blender53/myriam_pipeline
+      - name: Build installable extension with Blender 5.3
         run: |
-          cd tools/blender53/myriam_pipeline
-          zip -r ../../../Myriam_Character_Pipeline_Blender_5_3.zip blender_manifest.toml __init__.py contract.py README.md
+          blender --background --command extension build \
+            --source-dir tools/blender53/myriam_pipeline \
+            --output-filepath "$GITHUB_WORKSPACE/Myriam_Character_Pipeline_Blender_5_3.zip"
+      - name: Smoke-test add-on registration in Blender 5.3
+        run: |
+          blender --background --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import myriam_pipeline; myriam_pipeline.register(); assert hasattr(__import__('bpy').types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam add-on registration smoke test passed')"
       - uses: actions/upload-artifact@v4
         with:
           name: Myriam-Character-Pipeline-Blender-5.3
