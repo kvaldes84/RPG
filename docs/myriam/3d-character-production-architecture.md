@@ -84,8 +84,8 @@ Build the deform rig only after the body and major clothing topology are stable.
 - Dedicated chains for ponytail, tail, and both scarf tails.
 - Weapon and accessory sockets on hands, hips, and head as appropriate.
 - Separate the animator control rig from the runtime skeleton. The runtime skeleton contains weighted deform bones plus required non-deforming bones such as the root and eye attachment/aim bones. Export the complete runtime skeleton; exclude the animator controls, mechanisms, and constraints. Rigify may be evaluated as a starting point, but its generated rig must be reviewed and simplified for the game export contract.
-- Keep the 163-bone MPFB default rig as the high-detail authoring rig; it currently uses up to 8 influences per vertex and is not exported.
-- Use the MPFB 53-bone `game_engine` rig as the runtime body base. Its Root bone is non-deforming, with its weights transferred to pelvis.
+- Reject the MPFB 163-bone `default` preset: Blender 5.3 inspection found anatomically inconsistent generated neck/jaw positions.
+- Use the MPFB 53-bone `game_engine` rig as the main body/authoring foundation. Its Root bone is non-deforming, with its weights transferred to pelvis.
 - The verified runtime weight pass retains the strongest four bone influences per vertex and renormalizes them. It preserves 100% vertex coverage and a zero measured weight-sum error.
 - The runtime target is 69 bones: 66 deform bones (52 body-base bones plus 14 custom jaw/pony/tail/scarf bones) and 3 non-deform bones (root and two eye attachments). The custom bones still need final geometry, rest positions, weights, and pose validation.
 - Validate deformation at joint extremes, not only in the bind pose.
