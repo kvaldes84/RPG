@@ -62,7 +62,7 @@ def _set_curve_origin(obj, anchor_world):
     obj.location = anchor
 
 
-def _attach_to_bone(obj, armature, "head"):
+def _attach_to_bone(obj, armature, bone_name):
     """Attach a rigid feature through a one-bone armature skin, not fragile bone parenting."""
     if obj.type == "CURVE":
         bpy.context.view_layer.objects.active = obj
@@ -215,7 +215,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         _set_mesh_origin(obj, disc_center)
         for poly in data.polygons:
             poly.use_smooth = True
-        _attach_to_bone(obj, armature, bone_name)
+        _attach_to_bone(obj, armature, "head")
         return obj
 
     # Large amber iris, vertical slit pupil, and restrained anime highlights.
