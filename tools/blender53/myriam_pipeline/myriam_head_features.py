@@ -249,7 +249,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         anchor = sum((Vector(point) for point in points), Vector()) / len(points)
         _set_curve_origin(obj, anchor)
         obj.data.materials.append(material)
-        _attach_to_bone(obj, armature, bone_name)
+        _attach_to_bone(obj, armature, "head")
         return obj
 
     upper_points = []
