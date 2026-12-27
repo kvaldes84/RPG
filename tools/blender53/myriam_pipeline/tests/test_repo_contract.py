@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,27 @@ class CheckedInCharacter3DContractTests(unittest.TestCase):
         self.assertEqual(self.contract["authoring"]["upAxis"], "+Z")
         self.assertEqual(self.contract["authoring"]["frontAxis"], "-Y")
         self.assertTrue(self.contract["export"]["exportYUp"])
+
+    def test_runtime_rig_map_matches_character_contract(self):
+        mapping_path = PROJECT_ROOT / "data" / "characters" / "myriam" / "runtime-rig-map.json"
+        mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+        plan = self.contract["runtime"]["rigPlan"]
+
+        source_map = mapping["sourceBoneToRuntimeBone"]
+        custom = {bone["name"] for bone in mapping["customDeformBones"]}
+        nondeform = {bone["name"] for bone in mapping["nonDeformBones"]}
+        mapped_base_deform = set(source_map.values()) - nondeform
+
+        self.assertEqual(len(source_map), plan["baseBoneCount"])
+        self.assertEqual(len(custom), plan["customDeformBoneCount"])
+        self.assertEqual(len(self.contract["requiredDeformBones"]), plan["requiredDeformBoneCount"])
+        self.assertEqual(mapped_base_deform | custom, set(self.contract["requiredDeformBones"]))
+        self.assertEqual(nondeform, set(self.contract["requiredNonDeformBones"]))
+        self.assertEqual(mapping["sourceRig"]["maxInfluencesAfterReduction"], 4)
+        self.assertTrue(mapping["weightReduction"]["tested"])
+        self.assertTrue(mapping["weightReduction"]["fullVertexCoverage"])
+        self.assertEqual(mapping["weightReduction"]["maxInfluences"], 4)
+        self.assertLessEqual(mapping["weightReduction"]["maxWeightSumError"], 1e-4)
 
     def test_runtime_export_contract(self):
         runtime = self.contract["runtime"]
