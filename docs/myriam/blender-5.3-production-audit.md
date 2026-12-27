@@ -89,3 +89,10 @@ This is a topology/weight/rig foundation only. It is not an approved Myriam appe
 - The target runtime skeleton is 69 bones total: 66 deform bones (52 from the body base plus 14 custom jaw/hair/tail/scarf bones) and 3 non-deform bones (root and two eye attachments).
 - Separate wrist and ankle bones were removed from the contract because the hand and foot bones already begin at those joints. Add them only if later deformation tests demonstrate a real need.
 - Custom bones and their final rest positions/weights remain to be built and validated.
+
+### Mesh/armature coordinate alignment
+
+- MPFB's body mesh and `game_engine` armature use different rest-space origins/scales even though both objects initially have identity transforms.
+- The pipeline now derives a uniform armature scale and translation from visible mesh bounds and bone rest bounds, preserves the mesh world transform, and validates the mesh in armature space.
+- Blender 5.3 verification passed: uniform scale 0.8118895; translation (0, 0.0268441, 0.6566478); armature-space mesh Z bounds and bone rest Z bounds both measured (-0.80879, 0.84481).
+- The alignment is recorded in `runtime-rig-map.json`. The armature object transform must be baked into rest bones before final GLB export.
