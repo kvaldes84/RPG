@@ -97,11 +97,11 @@ def validate_character_contract(data: dict) -> list[str]:
         if status == "pending_reference_measurement":
             if height is not None:
                 errors.append("targetHeightMeters must remain null until the approved reference is measured.")
-        elif status in {"provisional", "approved"}:
+        elif status in {"provisional", "approved", "reference_confirmed"}:
             if not isinstance(height, (int, float)) or isinstance(height, bool) or not math.isfinite(height) or height <= 0:
                 errors.append("targetHeightMeters must be a positive finite number once measured.")
         else:
-            errors.append("Scale status must be pending_reference_measurement, provisional, or approved.")
+            errors.append("Scale status must be pending_reference_measurement, provisional, approved, or reference_confirmed.")
 
     if data.get("bindPose") != "A_POSE":
         errors.append("bindPose must be A_POSE.")
