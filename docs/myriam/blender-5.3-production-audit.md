@@ -29,7 +29,8 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 ## 3. Risks
 
 - MPFB is a human generator, not an anime character generator. Using its default output without significant sculpting would repeat the generic-human failure in a different form.
-- MPFB's default authoring rig has 163 deform bones and the base mesh uses up to 8 influences per vertex. The game contract allows 4 influences. Do not export this authoring rig unchanged; build a separate runtime rig, map bones, and prune/normalize weights to the runtime budget.
+- MPFB's 163-bone `default` preset was rejected after Blender 5.3 inspection showed anatomically inconsistent generated neck/jaw bone positions. Do not use it for Myriam.
+- MPFB's 53-bone `game_engine` preset is the verified body-rig foundation. Its source weights reach 7 influences; the tested top-four reduction preserves full vertex coverage and normalizes weights.
 - The base mesh includes `HelperGeometry` and `JointCubes` groups plus a mask modifier. Helpers must be removed or the mask modifier correctly baked before GLB export.
 - MPFB's code is GPL-3.0-or-later, while its core generated assets are CC0-1.0. The tool is used only during authoring/build; do not bundle MPFB source into the game.
 - Blender 5.3 compatibility is not assumed solely from MPFB's minimum version. The exact pinned extension must pass installation, generation, save/reopen, and render checks in Blender 5.3 CI.
@@ -72,9 +73,8 @@ Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
 
 - 19,158 mesh vertices and 18,486 polygons.
 - 1 UV layer.
-- 153 vertex groups and 163 deform bones in the authoring rig.
-- All 19,158 vertices have weights; the authoring rig reaches 8 influences on a vertex.
-- MPFB's lightweight `game_engine` candidate has 53 bones and full weight coverage, but reaches 7 influences. A top-four normalized reduction is verified: 4 maximum influences, 100% vertex coverage, and zero measured weight-sum error. The root is non-deforming and its weights are folded into pelvis.
+- The first diagnostic `default` preset produced 163 bones and up to 8 influences, but its generated neck/jaw placements were rejected.
+- The selected `game_engine` base rig has 53 bones (52 deform plus non-deforming Root). Its source weights reached 7 influences; the tested reduction produces 4 maximum influences, 100% vertex coverage, and zero measured weight-sum error. Root weights are folded into pelvis.
 - Measured base-mesh height: 1.3392 m. This is only the generator's current scale; the approved reference states 1.57 m, but does not define whether horn tips are included.
 - The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
 - Front, side, rear, and three-quarter CPU Cycles renders completed.
