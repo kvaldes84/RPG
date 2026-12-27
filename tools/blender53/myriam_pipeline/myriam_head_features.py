@@ -296,16 +296,23 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
     }
 
 
-def _create_swept_horn(collection, armature, name, side, garnet, gold):
+def _create_swept_horn(collection, body, armature, name, side, garnet, gold):
+    # Cast inward from outside the skull so both horn bases sit on the actual scalp surface.
+    ray_origin = _world_from_armature(armature, (side * 0.15, -0.005, 0.818))
+    ray_direction = armature.matrix_world.to_3x3() @ Vector((-side, 0, 0))
+    surface, surface_normal, _face_index = _raycast_surface(body, ray_origin, ray_direction)
+    inverse_armature = armature.matrix_world.inverted()
+    base = inverse_armature @ (surface - surface_normal * 0.007)
+    normal_armature = (inverse_armature.to_3x3() @ surface_normal).normalized()
     armature_points = [
-        Vector((side * 0.065, 0.000, 0.818)),
-        Vector((side * 0.076, 0.030, 0.850)),
-        Vector((side * 0.090, 0.070, 0.880)),
-        Vector((side * 0.105, 0.120, 0.910)),
-        Vector((side * 0.110, 0.170, 0.920)),
+        base,
+        base + normal_armature * 0.025 + Vector((0, 0.025, 0.026)),
+        base + normal_armature * 0.050 + Vector((0, 0.065, 0.050)),
+        base + normal_armature * 0.070 + Vector((0, 0.115, 0.067)),
+        base + normal_armature * 0.080 + Vector((0, 0.165, 0.060)),
     ]
     points = [_world_from_armature(armature, point) for point in armature_points]
-    ring_count, radial_count = 13, 12
+    ring_count, radial_count = 15, 12
     vertices = []
     faces = []
     material_ids = []
@@ -321,7 +328,7 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
         if side_axis.length < 1e-5:
             side_axis = tangent.cross(Vector((0, 1, 0))).normalized()
         up_axis = side_axis.cross(tangent).normalized()
-        radius = 0.017 * ((1.0 - t) ** 1.15) + 0.00045
+        radius = 0.018 * ((1.0 - t) ** 1.15) + 0.00045
         for radial in range(radial_count):
             angle = (2 * math.pi * radial) / radial_count
             offset = side_axis * (math.cos(angle) * radius) + up_axis * (math.sin(angle) * radius * 0.82)
@@ -354,7 +361,6 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
         polygon.use_smooth = True
     _attach_to_bone(obj, armature, "head")
     return obj
-
 
 def _point_ears(body, armature):
     ears_group = body.vertex_groups.get("ears")
@@ -572,8 +578,8 @@ def build(output_path, report_path):
         )
 
     horns = [
-        _create_swept_horn(horn_collection, armature, "Myriam_Horn_Left", 1.0, garnet, gold),
-        _create_swept_horn(horn_collection, armature, "Myriam_Horn_Right", -1.0, garnet, gold),
+        _create_swept_horn(horn_collection, body, armature, "Myriam_Horn_Left", 1.0, garnet, gold),
+        _create_swept_horn(horn_collection, body, armature, "Myriam_Horn_Right", -1.0, garnet, gold),
     ]
     ear_result = _point_ears(body, armature)
     mouth_result = _mouth_smirk(feature_collection, body, armature, mouth_material, fang_material)
