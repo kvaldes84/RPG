@@ -66,6 +66,8 @@ def validate_character_contract(data: dict) -> list[str]:
             errors.append("Authoring application must be Blender.")
         if authoring.get("requiredVersion") != "5.3.x":
             errors.append("Authoring version must be Blender 5.3.x.")
+        if authoring.get("upAxis") != "+Z" or authoring.get("frontAxis") != "-Y":
+            errors.append("Blender authoring axes must be +Z up and -Y front.")
         source = authoring.get("sourceProject")
         if not isinstance(source, str) or not source.endswith(".blend") or Path(source).is_absolute() or ".." in Path(source).parts:
             errors.append("sourceProject must be a safe relative .blend path.")
@@ -138,6 +140,8 @@ def validate_character_contract(data: dict) -> list[str]:
     else:
         if export.get("fileFormat") != "GLB":
             errors.append("Export fileFormat must be GLB.")
+        if export.get("exportYUp") is not True:
+            errors.append("GLB export must convert Blender Z-up coordinates to glTF Y-up.")
         if export.get("exportDeformBonesOnly") is not False:
             errors.append(
                 "Export must retain non-deforming runtime bones such as root and eye attachments; "
