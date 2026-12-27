@@ -202,9 +202,9 @@ class MYRIAM_OT_build_review_stage(bpy.types.Operator):
             image = None
             image_message = "Composite reference image not found; cameras only."
             if image_path.is_file():
-                existing_images = set(bpy.data.images)
+                existing_image_pointers = {item.as_pointer() for item in bpy.data.images}
                 image = bpy.data.images.load(str(image_path), check_existing=True)
-                if image not in existing_images:
+                if image.as_pointer() not in existing_image_pointers:
                     created_images.append(image)
                 image_message = f"Reference image loaded ({image.size[0]} x {image.size[1]} px)."
 
