@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "characterId": "myriam-sheltear",
-  "status": "base_rig_mapping_verified_root_policy_added_custom_bones_pending",
+  "status": "base_rig_mapping_pending_root_policy_test_custom_bones_pending",
   "sourceRig": {
     "provider": "MPFB",
     "preset": "game_engine",
     "boneCount": 53,
     "maxInfluencesBeforeReduction": 7,
-    "maxInfluencesAfterReduction": 4
+    "maxInfluencesAfterReduction": null
   },
   "sourceBoneToRuntimeBone": {
     "Root": "root",
@@ -163,10 +163,10 @@
   ],
   "weightReduction": {
     "algorithm": "keep_top_4_bone_weights_per_vertex_then_renormalize",
-    "tested": true,
-    "fullVertexCoverage": true,
-    "maxInfluences": 4,
-    "maxWeightSumError": 0
+    "tested": false,
+    "fullVertexCoverage": null,
+    "maxInfluences": null,
+    "maxWeightSumError": null
   },
   "exportNotes": [
     "The 163-bone MPFB default rig is authoring-only and is not exported.",
