@@ -6,7 +6,7 @@ Myriam is a **full-volume 3D character in Blender**. The earlier 2.5D cutout app
 
 The first custom loft/sweep blockout was rendered and rejected during internal visual review. It was volumetric but visually read as disconnected, primitive-like parts and did not meet the approved anime design. It has been removed from the active build pipeline.
 
-The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed by substantial Myriam-specific sculpting, retopology where needed, custom hair/clothing/accessories, textures, facial animation, and a separate optimized game export rig.
+The new foundation is a pinned MPFB 2.0.18 base mesh and the 53-bone `game_engine` body rig, followed by substantial Myriam-specific sculpting, retopology where needed, custom facial bones/shape keys, hair/clothing/accessories, textures, and final game export.
 
 ## 1. Changes
 
@@ -21,7 +21,7 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 
 - MPFB supplies a genuine quad-based, UV-mapped human base with existing weights and several rig choices. This avoids rebuilding anatomy and deformation topology from disconnected surfaces.
 - Its parametric targets can establish a larger anime head/eyes, narrower nose/jaw/neck, and stylized torso/waist before sculpt refinement.
-- Its default rig provides an extensive facial/body authoring skeleton. The lighter game-engine rig is an option for a later runtime skeleton.
+- Its `game_engine` preset provides a compact, explicit-joint body skeleton. Facial bones and expressions are added deliberately rather than relying on the rejected default facial rig.
 - Rigify support can provide animator-friendly controls while a separate deform/export skeleton keeps the GLB lean.
 - The character's identity can be built with original volumetric hair clumps, swept-back horns, pointed ears, tail, asymmetric pauldron, pleated wrap skirt, scarf tails, daggers, and custom materials.
 - CC0 base assets allow the final character to be used in the game without asset-license fees or attribution requirements.
@@ -43,7 +43,7 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 - Keep the high-detail sculpt and the game mesh as separate, versioned assets when sculpt density exceeds the runtime budget.
 - Preserve quad edge flow around joints and facial features. Use remeshing only for rough sculpt stages, not as a substitute for deformation-ready retopology.
 - Apply body-proportion targets before rigging; sculpt and retopologize before final weights and facial shape keys.
-- Keep the authoring/control rig separate from the optimized runtime rig. Use explicit bone-name mapping and validate every required attachment bone.
+- Keep any future animator control rig separate from the deform/export skeleton. The current game_engine body rig is the validated base for both posing and runtime; custom deform and attachment bones are added explicitly, and any future controls must be excluded from export.
 - Use shape keys for expressive face changes and bone chains for hair, tail, and scarf secondary motion.
 - Maintain four bone influences per vertex unless a measured need justifies a higher budget.
 - Keep UVs, texture sets, material slots, and export naming deterministic. Prefer hand-painted anime textures and a controlled cel-shading approach over relying on Blender-only viewport effects.
@@ -83,8 +83,8 @@ This is a topology/weight/rig foundation only. It is not an approved Myriam appe
 
 ### Runtime skeleton decision
 
-- Keep the MPFB 163-bone default rig as the high-detail authoring rig.
-- Use MPFB's 53-bone `game_engine` rig as the runtime body base. Its Root bone is non-deforming; root weights are transferred to pelvis.
+- Do not use the MPFB 163-bone `default` preset; its generated neck/jaw placements failed the Blender 5.3 anatomical audit.
+- Use MPFB's 53-bone `game_engine` rig as the body authoring/runtime base. Its Root bone is non-deforming; root weights are transferred to pelvis.
 - The verified runtime weight pass keeps the strongest four influences per vertex and renormalizes them. Coverage remains 100%; maximum weight-sum error is 0 in the measured report.
 - The target runtime skeleton is 69 bones total: 66 deform bones (52 from the body base plus 14 custom jaw/hair/tail/scarf bones) and 3 non-deform bones (root and two eye attachments).
 - Separate wrist and ankle bones were removed from the contract because the hand and foot bones already begin at those joints. Add them only if later deformation tests demonstrate a real need.
