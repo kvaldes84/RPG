@@ -181,6 +181,22 @@ The add-on must use Blender 5.3's extension manifest and packaging/validation co
 - Export, re-import, load in Three.js, and validate animation/material/performance.
 - Gate: user visual verification of the real 3D model in the viewer.
 
+
+## 14. Blender 5.3 implementation audit
+
+The following Blender 5.3-specific behaviors are treated as implementation constraints, not assumptions:
+
+- **Extension packaging:** the manifest is validated and the ZIP is built with Blender's own `--command extension validate` and `--command extension build`. The manifest tagline must be no more than 64 characters. The ZIP must contain the manifest and add-on files at the expected package root.
+- **RNA properties:** add-on property annotations must be evaluated by Python at class-definition time. Avoid postponed/stringified annotations on classes that declare `bpy.props` properties.
+- **Headless runtime checks:** CI must run the pinned Blender 5.3 executable, import/register/unregister the extension, create a starter scene, save a `.blend`, reopen it, and verify expected data. Pure Python tests cannot validate `bpy`, RNA registration, operators, or exporter behavior.
+- **Retopology:** Blender's 5.3 manual says automatic remeshing is not a final solution for deformation topology. Voxel remesh is a sculpt/blockout tool; retopology must follow the intended deformation flow and be inspected manually.
+- **Shape keys:** use relative shape keys for facial expressions and corrective deformations. Finalize mesh topology before authoring shape keys because vertex additions/deletions change the topology on which the keys depend.
+- **glTF animation:** Blender 5.3's exporter supports pose-bone and shape-key animation, but only supported transform/shape-key channels are exported. Each game animation must be explicitly organized as an exportable Action/NLA track. Export settings must include shape keys and animation, reset pose/shape-key state between actions where needed, and sample animation when unsampled curves could produce incorrect results.
+- **Skinning:** use a tested four-influence export budget per vertex unless the actual Three.js target demonstrates a justified need for eight. Do not export every influence indiscriminately.
+- **Deform skeleton:** export only deform bones; keep animator controls and rig mechanisms in the editable Blender source. Verify the exported hierarchy and animation after re-import and in Three.js.
+
+These constraints are grounded in the Blender 5.3 extension, retopology, shape-key, armature, and glTF documentation. They do not remove the need for actual runtime and visual testing.
+
 ## 13. Definition of done
 
 Myriam is not considered a production 3D character until all of the following are true:
