@@ -207,8 +207,10 @@ def generate_base():
         "bone_names": bone_names,
         "bone_positions": {
             bone.name: {
-                "head": [round(float(value), 5) for value in bone.head_local],
-                "tail": [round(float(value), 5) for value in bone.tail_local],
+                "head_local": [round(float(value), 5) for value in bone.head_local],
+                "tail_local": [round(float(value), 5) for value in bone.tail_local],
+                "head_world": [round(float(value), 5) for value in (armature.matrix_world @ bone.head_local)],
+                "tail_world": [round(float(value), 5) for value in (armature.matrix_world @ bone.tail_local)],
                 "use_deform": bool(bone.use_deform),
             }
             for bone in armature.data.bones
