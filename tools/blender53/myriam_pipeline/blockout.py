@@ -619,6 +619,8 @@ def validate_blockout_scene():
         raise RuntimeError("Scene does not report blockout status.")
     if scene.get("myriam_scale_status") != "unlocked_until_reference_measurement":
         raise RuntimeError("Blockout must not claim a locked canonical scale.")
+    if scene.camera != bpy.data.objects.get("CAM_FRONT"):
+        raise RuntimeError("Saved blockout must open in the front review camera.")
     vertices = [v.co.z + obj.location.z for obj in meshes for v in obj.data.vertices]
     if not vertices or min(vertices) < -0.02 or max(vertices) < 1.75:
         raise RuntimeError("Blockout vertical proportions are outside the expected study range.")
