@@ -85,7 +85,8 @@ jobs:
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             --python tools/blender53/myriam_pipeline/mpfb_base.py \
-            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.blend"
+            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+               --report "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json"
       - name: Reopen and validate saved Blender project and MPFB base
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
@@ -96,6 +97,8 @@ jobs:
             "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
           cp "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
             "$GITHUB_WORKSPACE/Myriam_MPFB_Base.blend"
+          cp "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json" \
+            "$GITHUB_WORKSPACE/Myriam_MPFB_Base_Report.json"
       - name: Render MPFB base review views with CPU Cycles
         continue-on-error: true
         run: |
@@ -117,6 +120,7 @@ jobs:
             Myriam_Character_Pipeline_Blender_5_3.zip
             Myriam_Blender_5_3_Project_Scaffold.blend
             Myriam_MPFB_Base.blend
+            Myriam_MPFB_Base_Report.json
             Myriam_MPFB_Base*.png
           if-no-files-found: warn
           retention-days: 14
