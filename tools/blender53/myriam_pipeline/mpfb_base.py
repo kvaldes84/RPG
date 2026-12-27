@@ -1,0 +1,243 @@
+"""Generate a production-topology 3D base mesh using pinned MPFB 2.0.18.
+
+MPFB is a build-time authoring dependency only. The saved .blend contains the
+generated mesh and armature; the game does not ship or depend on MPFB.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+MPFB_COMMIT = "30c159e4632ce72a6c0c6ec9650987cf432608cc"
+MPFB_VERSION = "2.0.18"
+
+# These are initial stylization weights, not final approved proportions.
+# They deliberately enlarge the head/eyes and reduce nose/jaw/torso scale.
+MYRIAM_TARGETS = {
+    "head-scale-horiz-incr": 0.28,
+    "head-scale-vert-incr": 0.34,
+    "eye-scale-incr": 0.42,
+    "eye-height2-incr": 0.34,
+    "nose-scale-horiz-decr": 0.65,
+    "nose-scale-depth-decr": 0.60,
+    "chin-triangle": 0.42,
+    "chin-width-decr": 0.24,
+    "neck-scale-horiz-decr": 0.30,
+    "torso-scale-horiz-decr": 0.22,
+    "hip-waist-up": 0.28,
+}
+
+
+def _collection(name):
+    collection = bpy.data.collections.get(name)
+    if collection is None:
+        raise RuntimeError(f"Missing Myriam collection: {name}")
+    return collection
+
+
+def _move_to_collection(obj, destination):
+    for collection in list(obj.users_collection):
+        collection.objects.unlink(obj)
+    destination.objects.link(obj)
+
+
+def _make_skin_material():
+    material = bpy.data.materials.get("MAT_Skin")
+    if material is None:
+        material = bpy.data.materials.new("MAT_Skin")
+    material.diffuse_color = (0.91, 0.72, 0.62, 1.0)
+    material.use_nodes = True
+    bsdf = material.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = material.diffuse_color
+        bsdf.inputs["Roughness"].default_value = 0.78
+    return material
+
+
+def _world_bounds(obj):
+    bpy.context.view_layer.update()
+    points = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    return (
+        min(p.x for p in points), max(p.x for p in points),
+        min(p.y for p in points), max(p.y for p in points),
+        min(p.z for p in points), max(p.z for p in points),
+    )
+
+
+def generate_base():
+    if bpy.app.version[:2] != (5, 3):
+        raise RuntimeError(f"Blender 5.3.x required; found {bpy.app.version_string}")
+    scene = bpy.context.scene
+    if scene.get("myriam_model_status") != "not_started":
+        raise RuntimeError("Expected a clean Myriam 3D scaffold; refusing to overwrite.")
+
+    try:
+        from bl_ext.user_default.mpfb.services.humanservice import HumanService
+        from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    except Exception as exc:
+        raise RuntimeError(
+            "MPFB 2.0.18 must be installed and enabled in Blender's user_default extension repository."
+        ) from exc
+
+    macro = TargetService.get_default_macro_info_dict()
+    macro.update({
+        "gender": 1.0,
+        "age": 0.18,
+        "muscle": 0.24,
+        "weight": 0.28,
+        "proportions": 0.50,
+        "height": 0.50,
+        "cupsize": 0.28,
+        "firmness": 0.50,
+    })
+    # Do not encode an ethnicity as a character identity; leave the neutral base mix.
+    macro["race"] = {"asian": 0.33, "caucasian": 0.34, "african": 0.33}
+
+    basemesh = HumanService.create_human(
+        mask_helpers=True,
+        detailed_helpers=False,
+        extra_vertex_groups=True,
+        feet_on_ground=True,
+        scale=0.1,
+        macro_detail_dict=macro,
+    )
+    if basemesh is None or basemesh.type != "MESH":
+        raise RuntimeError("MPFB did not return a valid base mesh.")
+    basemesh.name = "Myriam_Body_Base"
+
+    # Apply the stylization targets while the mesh is still unrigged.
+    loaded_targets = []
+    for target_name, weight in MYRIAM_TARGETS.items():
+        target_path = Path(TargetService.target_full_path(target_name))
+        if not target_path.is_file():
+            raise FileNotFoundError(f"Missing pinned MPFB target: {target_name}")
+        TargetService.load_target(basemesh, str(target_path), weight=weight)
+        loaded_targets.append(target_name)
+    TargetService.bake_targets(basemesh, delete_all=True)
+
+    # Use MPFB's complete facial/body rig as the authoring foundation.
+    armature = HumanService.add_builtin_rig(basemesh, "default", import_weights=True)
+    if armature is None or armature.type != "ARMATURE":
+        raise RuntimeError("MPFB failed to create its default weighted armature.")
+    armature.name = "Myriam_Armature"
+    armature.data.name = "Myriam_Armature_Data"
+
+    root_collection = _collection("MYRIAM_3D")
+    body_collection = _collection("01_BODY")
+    rig_collection = _collection("06_RIG")
+    root = bpy.data.objects.new("MYRIAM_ROOT", None)
+    root.empty_display_type = "PLAIN_AXES"
+    root.empty_display_size = 0.10
+    root["myriam_character_id"] = "myriam-sheltear"
+    root["myriam_stage"] = "mpfb_stylized_base"
+    root_collection.objects.link(root)
+
+    _move_to_collection(basemesh, body_collection)
+    _move_to_collection(armature, rig_collection)
+    armature.parent = root
+
+    skin = _make_skin_material()
+    if skin.name not in {m.name for m in basemesh.data.materials if m}:
+        basemesh.data.materials.append(skin)
+
+    # Keep the Blender authoring camera and scene coordinate contract.
+    scene.camera = bpy.data.objects.get("CAM_FRONT")
+    if scene.camera:
+        scene.camera.data.ortho_scale = 2.20
+
+    scene["myriam_model_status"] = "mpfb_base"
+    scene["myriam_base_mesh_provider"] = f"MPFB {MPFB_VERSION}"
+    scene["myriam_base_mesh_commit"] = MPFB_COMMIT
+    scene["myriam_base_mesh_license"] = "CC0-1.0"
+    scene["myriam_base_mesh_rig"] = "default"
+    scene["myriam_base_mesh_targets"] = ",".join(loaded_targets)
+    scene["myriam_scale_status"] = "unlocked_until_reference_measurement"
+    scene["myriam_base_mesh_note"] = (
+        "Technical full-3D base with MPFB topology and weights, stylized by MPFB targets. "
+        "Not final sculpt, Myriam hair/clothing/accessories, textures, or game export."
+    )
+    root["myriam_model_status"] = "mpfb_base"
+
+    bounds = _world_bounds(basemesh)
+    height = bounds[5] - bounds[4]
+    scene["myriam_base_mesh_height_m"] = round(height, 4)
+    return basemesh, armature, {
+        "vertices": len(basemesh.data.vertices),
+        "faces": len(basemesh.data.polygons),
+        "uv_layers": len(basemesh.data.uv_layers),
+        "vertex_groups": len(basemesh.vertex_groups),
+        "bones": len(armature.data.bones),
+        "height_m": round(height, 4),
+        "bounds": [round(v, 4) for v in bounds],
+        "targets": loaded_targets,
+    }
+
+
+def validate_base_scene():
+    scene = bpy.context.scene
+    basemesh = bpy.data.objects.get("Myriam_Body_Base")
+    armature = bpy.data.objects.get("Myriam_Armature")
+    root = bpy.data.objects.get("MYRIAM_ROOT")
+    if not basemesh or basemesh.type != "MESH":
+        raise RuntimeError("Missing Myriam_Body_Base mesh.")
+    if not armature or armature.type != "ARMATURE":
+        raise RuntimeError("Missing Myriam_Armature.")
+    if not root or root.get("myriam_model_status") != "mpfb_base":
+        raise RuntimeError("Missing Myriam root metadata.")
+    if basemesh.parent != armature or armature.parent != root:
+        raise RuntimeError("Base mesh / armature / root hierarchy is invalid.")
+    if not any(mod.type == "ARMATURE" and mod.object == armature for mod in basemesh.modifiers):
+        raise RuntimeError("Base mesh is missing its weighted armature modifier.")
+    if len(basemesh.data.vertices) < 10000:
+        raise RuntimeError(f"Base mesh topology too small: {len(basemesh.data.vertices)} vertices.")
+    if len(basemesh.data.polygons) < 10000:
+        raise RuntimeError(f"Base mesh surface too small: {len(basemesh.data.polygons)} faces.")
+    if len(basemesh.data.uv_layers) < 1:
+        raise RuntimeError("Base mesh has no UV layer.")
+    if len(basemesh.vertex_groups) < 40:
+        raise RuntimeError("Base mesh is missing expected deformation/helper vertex groups.")
+    if len(armature.data.bones) < 100:
+        raise RuntimeError(f"Expected full authoring rig; found {len(armature.data.bones)} bones.")
+    if scene.get("myriam_base_mesh_provider") != f"MPFB {MPFB_VERSION}":
+        raise RuntimeError("Base mesh provider/version metadata mismatch.")
+    if scene.get("myriam_scale_status") != "unlocked_until_reference_measurement":
+        raise RuntimeError("Canonical character scale must remain unlocked.")
+    bounds = _world_bounds(basemesh)
+    dimensions = (bounds[1]-bounds[0], bounds[3]-bounds[2], bounds[5]-bounds[4])
+    if min(dimensions) < 0.1 or dimensions[2] < 1.4:
+        raise RuntimeError(f"Base mesh dimensions are invalid: {dimensions}")
+    return {
+        "vertices": len(basemesh.data.vertices),
+        "faces": len(basemesh.data.polygons),
+        "uv_layers": len(basemesh.data.uv_layers),
+        "vertex_groups": len(basemesh.vertex_groups),
+        "bones": len(armature.data.bones),
+        "dimensions_m": [round(v, 4) for v in dimensions],
+        "status": scene["myriam_model_status"],
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+    output = Path(args.output).expanduser().resolve()
+    if output.suffix.lower() != ".blend":
+        raise ValueError("Output must be a .blend file.")
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite existing output: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    basemesh, armature, report = generate_base()
+    report["validation"] = validate_base_scene()
+    bpy.ops.wm.save_as_mainfile(filepath=str(output), check_existing=False)
+    print("MYRIAM_MPFb_BASE_RESULT", report)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    main(argv)
