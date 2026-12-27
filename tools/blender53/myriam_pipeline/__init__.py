@@ -60,10 +60,10 @@ def _managed_collection(scene, name, parent=None, created=None):
     collection = bpy.data.collections.get(name)
     if collection is None:
         collection = bpy.data.collections.new(name)
-        collection[OWNER_KEY] = OWNER_VALUE
-        (parent or scene.collection).children.link(collection)
         if created is not None:
             created.append(collection)
+        collection[OWNER_KEY] = OWNER_VALUE
+        (parent or scene.collection).children.link(collection)
     elif collection.get(OWNER_KEY) != OWNER_VALUE:
         raise RuntimeError(f"Refusing to modify unowned collection '{name}'.")
     target_parent = parent or scene.collection
@@ -94,12 +94,12 @@ def _get_or_create_camera(collection, object_id, label, location, target, ortho_
     if obj is None:
         data = bpy.data.cameras.new(label + " Data")
         obj = bpy.data.objects.new(label, data)
+        created.append(obj)
         obj[OBJECT_ID_KEY] = object_id
         obj.location = location
         obj.data.type = "ORTHO"
         obj.data.ortho_scale = ortho_scale
         _aim_camera(obj, target)
-        created.append(obj)
     # Existing toolkit cameras are deliberately preserved, including user adjustments.
     _link_if_needed(collection, obj)
     return obj
@@ -110,6 +110,7 @@ def _get_or_create_reference(collection, image, height, created):
     obj = _managed_object(object_id)
     if obj is None and image is not None:
         obj = bpy.data.objects.new("Myriam Approved Artwork Reference", None)
+        created.append(obj)
         obj[OBJECT_ID_KEY] = object_id
         obj.empty_display_type = "IMAGE"
         obj.data = image
@@ -118,7 +119,6 @@ def _get_or_create_reference(collection, image, height, created):
         obj.location = (0.0, height * 0.5, 0.0)
         obj.rotation_euler = (0.0, 0.0, 0.0)
         obj.show_in_front = True
-        created.append(obj)
     if obj is not None:
         _link_if_needed(collection, obj)
     return obj
