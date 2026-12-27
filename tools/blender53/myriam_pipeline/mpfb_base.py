@@ -6,7 +6,7 @@ generated mesh and armature; the game does not ship or depend on MPFB.
 from __future__ import annotations
 
 import argparse
-import math
+import json
 import sys
 from pathlib import Path
 
@@ -241,6 +241,7 @@ def validate_base_scene():
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
+    parser.add_argument("--report")
     args = parser.parse_args(argv)
     output = Path(args.output).expanduser().resolve()
     if output.suffix.lower() != ".blend":
@@ -251,7 +252,11 @@ def main(argv=None):
     basemesh, armature, report = generate_base()
     report["validation"] = validate_base_scene()
     bpy.ops.wm.save_as_mainfile(filepath=str(output), check_existing=False)
-    print("MYRIAM_MPFb_BASE_RESULT", report)
+    if args.report:
+        report_path = Path(args.report).expanduser().resolve()
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    print("MYRIAM_MPFb_BASE_RESULT", json.dumps(report, sort_keys=True))
 
 
 if __name__ == "__main__":
