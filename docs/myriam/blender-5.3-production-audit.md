@@ -29,8 +29,8 @@ The new foundation is a pinned MPFB 2.0.18 base mesh and authoring rig, followed
 ## 3. Risks
 
 - MPFB is a human generator, not an anime character generator. Using its default output without significant sculpting would repeat the generic-human failure in a different form.
-- MPFB's authoring rig has many bones; exporting the full rig unchanged may be unnecessarily expensive for a browser/mobile game. A separate runtime rig and bone mapping are required.
-- The base mesh includes helper geometry and a mask modifier. Helpers must be excluded or correctly baked before GLB export.
+- MPFB's default authoring rig has 163 deform bones and the base mesh uses up to 8 influences per vertex. The game contract allows 4 influences. Do not export this authoring rig unchanged; build a separate runtime rig, map bones, and prune/normalize weights to the runtime budget.
+- The base mesh includes `HelperGeometry` and `JointCubes` groups plus a mask modifier. Helpers must be removed or the mask modifier correctly baked before GLB export.
 - MPFB's code is GPL-3.0-or-later, while its core generated assets are CC0-1.0. The tool is used only during authoring/build; do not bundle MPFB source into the game.
 - Blender 5.3 compatibility is not assumed solely from MPFB's minimum version. The exact pinned extension must pass installation, generation, save/reopen, and render checks in Blender 5.3 CI.
 - Sculpting can damage deformation loops. Preserve clean topology around shoulders, elbows, wrists, hips, knees, ankles, eyes, mouth, and jaw.
@@ -72,8 +72,9 @@ Blender 5.3.0 generated and reopened the pinned MPFB base successfully:
 
 - 19,158 mesh vertices and 18,486 polygons.
 - 1 UV layer.
-- 153 vertex groups and 163 authoring-rig bones.
-- Measured base-mesh height: 1.3392 m. This is only the generator's current scale, not Myriam's approved canonical height.
+- 153 vertex groups and 163 deform bones in the authoring rig.
+- All 19,158 vertices have weights; the authoring rig reaches 8 influences on a vertex. The runtime contract remains capped at 4, so a separate runtime rig/weight pass is mandatory.
+- Measured base-mesh height: 1.3392 m. This is only the generator's current scale; the approved reference states 1.57 m, but does not define whether horn tips are included.
 - The head/eye/nose/chin/neck/torso/waist stylization targets loaded and were baked into the base.
 - Front, side, rear, and three-quarter CPU Cycles renders completed.
 
