@@ -83,7 +83,7 @@ Build the deform rig only after the body and major clothing topology are stable.
 - Facial controls: eye aim, eyelids/blinks, brows, jaw, mouth shapes, and expression controls. Use shape keys for high-value facial deformations when they export reliably.
 - Dedicated chains for ponytail, tail, and both scarf tails.
 - Weapon and accessory sockets on hands, hips, and head as appropriate.
-- Use a control rig/constraints for animator usability, with a clean deform skeleton for export. Rigify may be evaluated as a starting point, but its generated rig must be reviewed and simplified for the game export contract.
+- Separate the animator control rig from the runtime skeleton. The runtime skeleton contains weighted deform bones plus required non-deforming bones such as the root and eye attachment/aim bones. Export the complete runtime skeleton; exclude the animator controls, mechanisms, and constraints. Rigify may be evaluated as a starting point, but its generated rig must be reviewed and simplified for the game export contract.
 - Weight paint with explicit influence limits and normalized weights. Validate deformation at joint extremes, not only in the bind pose.
 - Preserve stable semantic bone names and a versioned rig schema. Never rely on Blender-generated bone indices as stable runtime IDs.
 
@@ -205,7 +205,7 @@ The following Blender 5.3-specific behaviors are treated as implementation const
 - **Shape keys:** use relative shape keys for facial expressions and corrective deformations. Finalize mesh topology before authoring shape keys because vertex additions/deletions change the topology on which the keys depend.
 - **glTF animation:** Blender 5.3's exporter supports pose-bone and shape-key animation, but only supported transform/shape-key channels are exported. Each game animation must be explicitly organized as an exportable Action/NLA track. Export settings must include shape keys and animation, reset pose/shape-key state between actions where needed, and sample animation when unsampled curves could produce incorrect results.
 - **Skinning:** use a tested four-influence export budget per vertex unless the actual Three.js target demonstrates a justified need for eight. Do not export every influence indiscriminately.
-- **Deform skeleton:** export only deform bones; keep animator controls and rig mechanisms in the editable Blender source. Verify the exported hierarchy and animation after re-import and in Three.js.
+- **Runtime skeleton:** do not enable Blender's “Export Deformation Bones only” filter for this character, because the root and eye attachment/aim bones are required even though they do not carry skin weights. Export the complete game skeleton and keep animator controls in a separate armature/rig collection excluded from GLB. Verify the exported hierarchy and animation after re-import and in Three.js.
 
 These constraints are grounded in the Blender 5.3 extension, retopology, shape-key, armature, and glTF documentation. They do not remove the need for actual runtime and visual testing.
 
