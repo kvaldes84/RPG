@@ -1,39 +1,32 @@
-# RPG — Myriam Sheltear 2.5D Character Viewer
+# RPG — Myriam Sheltear Character Development
 
-A browser-based character presentation for the RPG project. The active viewer uses hand-painted anime character artwork on a depth-shaped, alpha-cutout mesh in a real-time Three.js stage.
+The production target is an original, fully volumetric 3D anime character authored in **Blender 5.3.x**, rigged and animated for the RPG, then exported as GLB/glTF for the Three.js 0.180 runtime.
 
-## Current presentation architecture
+## Current repository status
 
-- Three.js 0.180 with no build step.
-- Hand-painted character illustration rendered as a transparent WebP texture.
-- Subdivided plane with shallow face, torso, and silhouette depth relief.
-- Dark backing silhouette for a restrained edge/parallax cue.
-- Camera orbit deliberately constrained to the front hemisphere because the current source artwork is a single front/three-quarter illustration.
-- Front, three-quarter, and portrait camera presets.
-- Idle sway, depth toggle, stage toggle, ground shadow toggle, and alternate lighting.
-- Responsive desktop and mobile viewer with drag orbit, wheel zoom, and touch pinch zoom.
+The existing browser page is a **legacy 2.5D presentation prototype**. It renders a single transparent illustration on a shallow depth-shaped plane. It is not Myriam's production 3D model and does not constrain how the Blender source character is built.
 
-## Required art asset
+The previous 52-layer PNG manifest and 38-bone cutout rig are legacy 2.5D specifications. They are retained temporarily for migration/reference only and must not be used as the 3D model contract.
 
-Place the generated character image at:
+## Production specification
 
-    assets/myriam-base.webp
+See [Myriam — Full 3D Character Production Architecture](docs/myriam/3d-character-production-architecture.md). It defines:
 
-The viewer handles a missing image gracefully and displays an upload instruction. The artwork is supplied separately as an optimized transparent WebP.
+- Approved design lock and asset-part breakdown.
+- Sculpt/blockout, animation-ready retopology, UVs, and hand-painted stylized materials.
+- Full body, facial, finger, hair, tail, scarf, and accessory rigging.
+- Animation coverage and deformation validation.
+- Blender 5.3 extension/toolkit requirements and actual Blender runtime CI.
+- GLB export contract and Three.js integration.
+- Risks, mitigations, milestones, and definition of done.
 
-## Important production boundary
+## Technology targets
 
-This is a 2.5D presentation prototype, not yet a fully rigged cutout puppet. The current art is one composite illustration. It has a curved depth mesh and camera parallax, but independent skeletal animation requires separately painted and registered layers (rear hair, torso, upper/lower arms, hands, pelvis, skirt panels, upper/lower legs, tail segments, scarf tails, and weapons), with overlap/occlusion masks and a 2D bone rig. Do not describe the composite image as independently animated or as a 3D model with real rear/side geometry.
+- Blender **5.3.x only** for the authoring toolkit and source project.
+- Three.js **0.180** for the browser runtime.
+- GLB/glTF as the game-facing character interchange format.
+- The editable Blender project remains the source of truth; exported files are generated deliverables.
 
-## Next production stages
+## Important quality boundary
 
-1. Lock the approved front/three-quarter character artwork and color palette.
-2. Produce clean registered cutout layers with overlap margins and transparent alpha.
-3. Rig a 2D bone hierarchy with deformation meshes for hair, tail, scarf, skirt, and limbs.
-4. Author idle, breathing, blink, expression, combat, hit, and victory animation clips.
-5. Add optional 3D stage/environment and combat camera integration.
-6. Validate mobile performance, alpha edges, texture resolution, and animation deformation.
-
-## Run locally
-
-Serve this folder with any static web server. The viewer imports Three.js from jsDelivr, so an internet connection is required.
+A successful extension install, a static render, a green Python-only CI job, or a GLB that merely loads is not proof of a production-ready character. Modeling, topology, deformation, materials, animation, and runtime appearance each have their own review gates.
