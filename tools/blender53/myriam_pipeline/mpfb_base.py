@@ -104,6 +104,35 @@ def _world_bounds(obj):
     )
 
 
+def _armature_space_bounds(obj, armature):
+    """Visible evaluated surface bounds expressed in the armature's local space."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        used_indices = {
+            vertex_index
+            for polygon in mesh.polygons
+            for vertex_index in polygon.vertices
+        }
+        if not used_indices:
+            used_indices = set(range(len(mesh.vertices)))
+        inverse_armature = armature.matrix_world.inverted()
+        points = [
+            inverse_armature @ (evaluated.matrix_world @ mesh.vertices[index].co)
+            for index in used_indices
+        ]
+    finally:
+        evaluated.to_mesh_clear()
+    if not points:
+        raise RuntimeError("Evaluated base mesh has no vertices in armature space.")
+    return (
+        min(p.x for p in points), max(p.x for p in points),
+        min(p.y for p in points), max(p.y for p in points),
+        min(p.z for p in points), max(p.z for p in points),
+    )
+
+
 def generate_base():
     if bpy.app.version[:2] != (5, 3):
         raise RuntimeError(f"Blender 5.3.x required; found {bpy.app.version_string}")
@@ -217,6 +246,7 @@ def generate_base():
 
     raw_bounds = _raw_world_bounds(basemesh)
     bounds = _world_bounds(basemesh)
+    armature_bounds = _armature_space_bounds(basemesh, armature)
     height = bounds[5] - bounds[4]
     scene["myriam_base_mesh_height_m"] = round(height, 4)
     scene["myriam_target_height_m"] = 1.57
@@ -242,6 +272,19 @@ def generate_base():
         "height_m": round(height, 4),
         "bounds": [round(v, 4) for v in bounds],
         "raw_bounds_including_helpers": [round(v, 4) for v in raw_bounds],
+        "armature_space_bounds": [round(v, 5) for v in armature_bounds],
+        "mesh_to_armature_matrix": [
+            [round(float(value), 6) for value in row]
+            for row in (armature.matrix_world.inverted() @ basemesh.matrix_world)
+        ],
+        "mesh_matrix_world": [
+            [round(float(value), 6) for value in row]
+            for row in basemesh.matrix_world
+        ],
+        "armature_matrix_world": [
+            [round(float(value), 6) for value in row]
+            for row in armature.matrix_world
+        ],
         "targets": loaded_targets,
     }
 
