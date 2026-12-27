@@ -15,8 +15,8 @@ REQUIRED_MESH_GROUPS = {
     "body", "face", "hair", "horns_ears", "clothing",
     "armor", "tail", "scarf", "weapons", "accessories",
 }
-REQUIRED_BONES = {"root", "pelvis", "head", "jaw"}
-REQUIRED_NON_DEFORM_BONES = {"eye_l", "eye_r"}
+REQUIRED_BONES = {"pelvis", "head", "jaw"}
+REQUIRED_NON_DEFORM_BONES = {"root", "eye_l", "eye_r"}
 REQUIRED_FACE_KEYS = {
     "Blink_L", "Blink_R", "Blink_Both", "Smirk", "Smile", "Frown",
     "Mouth_Open", "Brow_Raise_L", "Brow_Raise_R",
@@ -112,12 +112,12 @@ def validate_character_contract(data: dict) -> list[str]:
         errors.append("requiredMeshGroups is missing one or more semantic mesh groups.")
     bones = _unique_nonempty_strings(data.get("requiredDeformBones"), "requiredDeformBones", errors)
     if not REQUIRED_BONES.issubset(bones):
-        errors.append("requiredDeformBones must include root, pelvis, head, and jaw.")
+        errors.append("requiredDeformBones must include pelvis, head, and jaw.")
     non_deform_bones = _unique_nonempty_strings(
         data.get("requiredNonDeformBones"), "requiredNonDeformBones", errors
     )
     if not REQUIRED_NON_DEFORM_BONES.issubset(non_deform_bones):
-        errors.append("requiredNonDeformBones must include both eye aim/attachment bones.")
+        errors.append("requiredNonDeformBones must include the root and both eye aim/attachment bones.")
     if bones.intersection(non_deform_bones):
         errors.append("A bone cannot be both deforming and non-deforming.")
     face_keys = _unique_nonempty_strings(
@@ -138,8 +138,11 @@ def validate_character_contract(data: dict) -> list[str]:
     else:
         if export.get("fileFormat") != "GLB":
             errors.append("Export fileFormat must be GLB.")
-        if export.get("exportDeformBonesOnly") is not True:
-            errors.append("Export must exclude non-deforming control bones.")
+        if export.get("exportDeformBonesOnly") is not False:
+            errors.append(
+                "Export must retain non-deforming runtime bones such as root and eye attachments; "
+                "keep animator controls in a separate, excluded control rig."
+            )
         if export.get("maxBoneInfluencesPerVertex") not in {4, 8}:
             errors.append("maxBoneInfluencesPerVertex must be 4 or 8.")
         for flag in ("includeShapeKeys", "includeAnimations", "excludeControlRig", "excludeCamerasLightsAndReferences"):
