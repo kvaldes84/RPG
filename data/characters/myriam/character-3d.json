@@ -9,7 +9,18 @@
     "sourceProject": "art/characters/myriam/Myriam.blend",
     "editableSourceIsAuthoritative": true,
     "upAxis": "+Z",
-    "frontAxis": "-Y"
+    "frontAxis": "-Y",
+    "baseMeshSource": {
+      "provider": "MPFB",
+      "version": "2.0.18",
+      "sourceRepository": "https://github.com/makehumancommunity/mpfb2",
+      "sourceCommit": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+      "generatedAssetLicense": "CC0-1.0",
+      "toolCodeLicense": "GPL-3.0-or-later",
+      "usage": "build-time authoring dependency only; no runtime dependency",
+      "rigPreset": "default",
+      "status": "integration_test_pending"
+    }
   },
   "runtime": {
     "format": "glb",
