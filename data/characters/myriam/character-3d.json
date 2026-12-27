@@ -51,7 +51,6 @@
     "accessories"
   ],
   "requiredDeformBones": [
-    "root",
     "pelvis",
     "spine_01",
     "spine_02",
@@ -143,7 +142,7 @@
   ],
   "export": {
     "fileFormat": "GLB",
-    "exportDeformBonesOnly": true,
+    "exportDeformBonesOnly": false,
     "maxBoneInfluencesPerVertex": 4,
     "includeShapeKeys": true,
     "includeAnimations": true,
@@ -151,6 +150,7 @@
     "excludeCamerasLightsAndReferences": true
   },
   "requiredNonDeformBones": [
+    "root",
     "eye_l",
     "eye_r"
   ],
