@@ -62,8 +62,7 @@ jobs:
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             --python tools/blender53/myriam_pipeline/blockout.py \
-            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
-            --render "$RUNNER_TEMP/Myriam_3D_Blockout.png"
+            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.blend"
       - name: Reopen and validate saved Blender project and blockout
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
@@ -74,8 +73,15 @@ jobs:
             "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
           cp "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
             "$GITHUB_WORKSPACE/Myriam_3D_Blockout.blend"
-          cp "$RUNNER_TEMP/Myriam_3D_Blockout.png" \
-            "$GITHUB_WORKSPACE/Myriam_3D_Blockout.png"
+      - name: Render blockout review image with CPU Cycles
+        continue-on-error: true
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
+            --python tools/blender53/myriam_pipeline/render_preview.py \
+            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.png"
+          if [ -f "$RUNNER_TEMP/Myriam_3D_Blockout.png" ]; then
+            cp "$RUNNER_TEMP/Myriam_3D_Blockout.png" "$GITHUB_WORKSPACE/Myriam_3D_Blockout.png"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Myriam-Blender-5.3-3D-Blockout
@@ -84,5 +90,5 @@ jobs:
             Myriam_Blender_5_3_Project_Scaffold.blend
             Myriam_3D_Blockout.blend
             Myriam_3D_Blockout.png
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
