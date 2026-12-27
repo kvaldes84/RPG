@@ -139,7 +139,7 @@ jobs:
           set +e
           blender --background "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
             --python tools/blender53/myriam_pipeline/render_preview.py \
-            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.png"
+            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.png" --head-closeup
           render_status=$?
           for preview in "$RUNNER_TEMP"/Myriam_Head_Prototype*.png; do
             if [ -f "$preview" ]; then
