@@ -132,8 +132,8 @@ def _rollback(created_objects, created_collections, created_images):
             if isinstance(data, bpy.types.Camera):
                 bpy.data.cameras.remove(data)
     for collection in reversed(created_collections):
-        if collection.users == 0:
-            bpy.data.collections.remove(collection, do_unlink=True)
+        # These collections were created by this invocation, so unlink only these.
+        bpy.data.collections.remove(collection, do_unlink=True)
     for image in created_images:
         if image.users == 0:
             bpy.data.images.remove(image)
