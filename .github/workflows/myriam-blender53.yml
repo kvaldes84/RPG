@@ -119,6 +119,34 @@ jobs:
             -- --report "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json"
           cp "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json" \
             "$GITHUB_WORKSPACE/Myriam_Runtime_Rig_Test_Report.json"
+      - name: Build volumetric Myriam head feature prototype
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/myriam_head_features.py \
+            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+               --report "$RUNNER_TEMP/Myriam_Head_Feature_Report.json"
+      - name: Reopen and validate head feature prototype
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+            --python tools/blender53/myriam_pipeline/validate_head_features.py \
+            -- --report "$RUNNER_TEMP/Myriam_Head_Feature_Validation.json"
+          cp "$RUNNER_TEMP/Myriam_Head_Prototype.blend" "$GITHUB_WORKSPACE/"
+          cp "$RUNNER_TEMP/Myriam_Head_Feature_Report.json" "$GITHUB_WORKSPACE/"
+          cp "$RUNNER_TEMP/Myriam_Head_Feature_Validation.json" "$GITHUB_WORKSPACE/"
+      - name: Render volumetric head prototype review views with CPU Cycles
+        continue-on-error: true
+        run: |
+          set +e
+          blender --background "$RUNNER_TEMP/Myriam_Head_Prototype.blend" \
+            --python tools/blender53/myriam_pipeline/render_preview.py \
+            -- --output "$RUNNER_TEMP/Myriam_Head_Prototype.png"
+          render_status=$?
+          for preview in "$RUNNER_TEMP"/Myriam_Head_Prototype*.png; do
+            if [ -f "$preview" ]; then
+              cp "$preview" "$GITHUB_WORKSPACE/"
+            fi
+          done
+          exit $render_status
       - name: Render MPFB base review views with CPU Cycles
         continue-on-error: true
         run: |
@@ -135,13 +163,17 @@ jobs:
           exit $render_status
       - uses: actions/upload-artifact@v4
         with:
-          name: Myriam-Blender-5.3-MPFB-Base
+          name: Myriam-Blender-5.3-3D-Head-Prototype
           path: |
             Myriam_Character_Pipeline_Blender_5_3.zip
             Myriam_Blender_5_3_Project_Scaffold.blend
             Myriam_MPFB_Base.blend
             Myriam_MPFB_Base_Report.json
             Myriam_Runtime_Rig_Test_Report.json
+            Myriam_Head_Prototype.blend
+            Myriam_Head_Feature_Report.json
+            Myriam_Head_Feature_Validation.json
+            Myriam_Head_Prototype*.png
             Myriam_MPFB_Base*.png
           if-no-files-found: warn
           retention-days: 14
