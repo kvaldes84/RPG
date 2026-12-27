@@ -249,6 +249,8 @@ def validate_base_scene():
         raise RuntimeError("Base runtime rig weights are not normalized.")
     if scene.get("myriam_base_mesh_provider") != f"MPFB {MPFB_VERSION}":
         raise RuntimeError("Base mesh provider/version metadata mismatch.")
+    if scene.get("myriam_base_mesh_rig") != "game_engine":
+        raise RuntimeError("Base mesh must use the audited game_engine rig preset.")
     if scene.get("myriam_scale_status") != "reference_confirmed_pending_final_geometry":
         raise RuntimeError("Canonical character scale must remain unlocked.")
     bounds = _world_bounds(basemesh)
