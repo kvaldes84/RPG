@@ -34,9 +34,10 @@ Not yet implemented:
 - Myriam-specific sculpt and anime face/hair proportions.
 - Clothing, horns, tail, daggers, and accessories.
 - Final UVs/materials, facial shapes, animation rig, and game export.
-- Animation-ready retopology and UV validation.
+- Final retopology/UV validation after Myriam-specific sculpting.
+- Custom skinning for clothing, hair, horns, tail, scarf, and accessories.
+- Facial shape keys/controls, secondary-motion bones, and production animation clips.
 - Hand-painted textures and Blender/Three.js material parity.
-- Production deform rig, skinning, facial controls, and animation.
 - GLB export and Three.js runtime validation.
 
 These are separate production milestones. The extension and scaffold must not claim that the character exists until those assets and tests exist.
