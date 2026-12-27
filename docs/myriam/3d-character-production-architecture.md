@@ -104,7 +104,7 @@ For each deformation-critical joint, create pose tests for expected extremes. In
 ## 8. Export and Three.js integration
 
 - Export GLB/glTF from Blender using the Blender 5.3-supported glTF exporter.
-- Establish one explicit coordinate/unit contract: character forward, up axis, scale, origin, bind pose, skeleton naming, material naming, and clip naming.
+- Lock the coordinate conversion: Blender authoring is Z-up with the character facing -Y; the glTF exporter converts to Y-up with runtime forward +Z. Keep units in meters and origin at ground center. Validate orientation with front/side/back test exports before modeling is considered scale-locked.
 - Prefer GLB for the packaged runtime character unless a concrete reason requires separate files.
 - Export only intended meshes, armature, materials, and animation clips. Exclude sculpt sources, control rigs, reference objects, cameras, lights, and toolkit collections from the game asset.
 - Validate the exported file by loading it with Three.js 0.180's GLTFLoader in the actual viewer.
