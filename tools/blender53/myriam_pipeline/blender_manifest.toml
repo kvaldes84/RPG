@@ -1,11 +1,10 @@
 schema_version = "1.0.0"
 id = "myriam_pipeline"
-version = "0.1.0"
+version = "0.1.1"
 name = "Myriam Character Pipeline"
-tagline = "Validate Myriam's 2.5D art contract and build a safe reference stage"
+tagline = "Myriam reference and contract validation tools"
 maintainer = "OpenAI"
 type = "add-on"
-tags = ["3D View", "Modeling", "Pipeline"]
 blender_version_min = "5.3.0"
 license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 OpenAI"]
