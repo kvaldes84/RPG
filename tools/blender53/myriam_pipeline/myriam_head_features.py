@@ -456,19 +456,42 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
         t = index / 16
         x_target = -0.023 + 0.046 * t
         z_target = 0.629 + 0.0035 * (t - 0.5) + 0.002 * math.sin(math.pi * t)
-        vertex, point_armature, weight = min(
+        ranked = sorted(
             candidates,
             key=lambda item: (
                 abs(item[1].x - x_target) * 2.0
                 + abs(item[1].z - z_target) * 1.2
                 + abs(item[1].y + 0.205) * 0.15
             ),
-        )
-        point_world = body.matrix_world @ vertex.co
+        )[:5]
+        scored = [
+            (
+                vertex, point_armature,
+                abs(point_armature.x - x_target) * 2.0
+                + abs(point_armature.z - z_target) * 1.2
+                + abs(point_armature.y + 0.205) * 0.15
+            )
+            for vertex, point_armature, _weight in ranked
+        ]
+        inverse_scores = [1.0 / (score + 0.0001) for _vertex, _point, score in scored]
+        total_weight = sum(inverse_scores)
+        point_armature = sum(
+            (point * weight for (_vertex, point, _score), weight in zip(scored, inverse_scores)),
+            Vector(),
+        ) / total_weight
         normal_matrix = body.matrix_world.to_3x3().inverted().transposed()
-        normal_world = (normal_matrix @ vertex.normal).normalized()
+        normal_world = sum(
+            (
+                (normal_matrix @ vertex.normal).normalized() * weight
+                for (vertex, _point, _score), weight in zip(scored, inverse_scores)
+            ),
+            Vector(),
+        ).normalized()
+        if normal_world.length < 1e-5:
+            normal_world = Vector((0, -1, 0))
         if normal_world.dot(Vector((0, -1, 0))) < 0:
             normal_world.negate()
+        point_world = armature.matrix_world @ point_armature
         points.append(point_world + normal_world * 0.0018)
         normals.append(normal_world)
 
