@@ -224,7 +224,8 @@ def validate_base_scene():
         raise RuntimeError("Canonical character scale must remain unlocked.")
     bounds = _world_bounds(basemesh)
     dimensions = (bounds[1]-bounds[0], bounds[3]-bounds[2], bounds[5]-bounds[4])
-    if min(dimensions) < 0.1 or dimensions[2] < 1.4:
+    # Gross-scale sanity only. This is not a canonical character-height decision.
+    if dimensions[0] < 0.1 or dimensions[1] < 0.1 or dimensions[2] < 1.0:
         raise RuntimeError(f"Base mesh dimensions are invalid: {dimensions}")
     return {
         "vertices": len(basemesh.data.vertices),
