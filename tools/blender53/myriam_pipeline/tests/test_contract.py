@@ -46,8 +46,9 @@ class Character3DContractTests(unittest.TestCase):
     def test_eye_attachment_bones_are_not_deform_bones(self):
         deform = set(self.contract["requiredDeformBones"])
         non_deform = set(self.contract["requiredNonDeformBones"])
-        self.assertTrue({"eye_l", "eye_r"}.issubset(non_deform))
+        self.assertTrue({"root", "eye_l", "eye_r"}.issubset(non_deform))
         self.assertFalse(deform.intersection(non_deform))
+        self.assertFalse(self.contract["export"]["exportDeformBonesOnly"])
 
     def test_rejects_invalid_bone_influence_budget(self):
         data = json.loads(json.dumps(self.contract))
