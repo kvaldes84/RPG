@@ -45,10 +45,13 @@ Do not merge all geometry into one undifferentiated mesh. Do not create a forest
 
 ### Blockout and sculpt
 
-- Establish a consistent real-world scale and a documented character-height target. The approved character is approximately 157 cm; verify whether that remains the canonical scale before final export.
+- Do not inherit the old viewer's 157 cm metadata as a fact. Measure the approved full-body reference and lock canonical height only after the 3D proportions are approved. Until then, the character-height field remains unset.
 - Create front, side, and three-quarter reference views from approved design artwork.
 - Block out primary proportions and silhouette using simple volumes.
 - Sculpt high-resolution forms only where they add visible value: face, hands, anatomy transitions, hair, and clothing folds.
+- The final character must not be assembled from scaled spheres, capsules, cubes, tubes, or other primitive props. Those may be used temporarily for greybox proportion studies, but they are not acceptable final body, face, hair, garment, or accessory geometry.
+- Build the visible silhouette from intentionally modeled surfaces and designed mesh forms. The face requires a coherent head shape, cheek/jaw transitions, eyelid volumes, eye sockets, nose bridge/tip, mouth/jaw construction, and readable profile—not facial features floating on a sphere.
+- Hair must read as layered, tapered 3D locks with controlled clump rhythm and a designed front/side/rear silhouette. Clothing must have real thickness, seams/trim geometry, and separate overlap where the design requires it.
 - Use Blender 5.3 voxel remeshing for sculpt/blockout cleanup when appropriate, not as final deformation topology.
 
 ### Retopology
@@ -66,6 +69,7 @@ Do not merge all geometry into one undifferentiated mesh. Do not create a forest
 - Create hand-painted base-color maps for skin, hair, garments, metals, leather, and gems. Use separate masks/maps for controlled highlights, shadow bands, roughness, and material accents where needed.
 - Establish a consistent palette and readable value hierarchy. Face and silhouette take priority over micro-detail.
 - Use a controllable stylized lighting/shading setup: stepped or ramp-based diffuse response, carefully authored highlights, and restrained rim lighting. Avoid relying on a single post-process effect to create the anime look.
+- Treat Blender beauty rendering and glTF runtime shading as two deliberately matched implementations. The glTF material model does not preserve arbitrary Blender node graphs; use a documented Three.js toon-material conversion for skin/hair/cloth, PBR for metal/gem accents, or bake only effects that genuinely need to be static.
 - Test the actual exported material in Three.js. Blender-only shader nodes that do not translate to glTF must have an explicit runtime equivalent or be baked to textures.
 - Keep a Blender beauty-render material setup separate from the game-export material setup when the shader requirements differ.
 
@@ -124,7 +128,14 @@ Required capabilities, delivered incrementally:
 
 The add-on must use Blender 5.3's extension manifest and packaging/validation commands. CI must run Blender 5.3 itself in background mode to validate/build the extension and execute smoke tests; TOML parsing and Python compilation alone are insufficient.
 
-## 10. Opportunities
+## 10. Changes required by the corrected 3D target
+
+- Replace the cutout-layer manifest and 38-bone 2D rig as the production source contract with a full 3D mesh, material, skeleton, facial-shape, animation, and GLB contract. Keep the old files only as migration history until the viewer has been replaced.
+- Do not reuse the abandoned procedural primitive assembly in `src/character.js` as the production model. It is not the approved character asset and is not the basis for Blender modeling.
+- Keep the current browser cutout viewer operational while the Blender source is developed. The 3D viewer migration is a separate gate after the first real GLB exists.
+- Create a genuine editable `.blend` project scaffold first; then model the character as art-directed 3D geometry. The scaffold is not the character and must not be presented as such.
+
+## 11. Opportunities
 
 - Use Blender's native sculpt, retopology, UV, texture-paint, armature, shape-key, and animation systems rather than inventing parallel tools.
 - Automate repeatable setup, naming, validation, export, and regression checks while leaving artistic decisions reviewable.
@@ -133,7 +144,7 @@ The add-on must use Blender 5.3's extension manifest and packaging/validation co
 - Generate low-cost LODs and texture variants only after the hero model is approved; do not optimize away silhouette or face quality prematurely.
 - Keep source geometry and high-resolution sculpt separate from optimized game meshes.
 
-## 11. Risks and mitigations
+## 12. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
@@ -147,7 +158,7 @@ The add-on must use Blender 5.3's extension manifest and packaging/validation co
 | Blender version/API drift breaks the toolkit | Pin CI and documentation to Blender 5.3.x; add runtime smoke tests and explicit version gates. |
 | Browser viewer remains coupled to old cutout assumptions | Replace the loader and presentation in a separate migration after a validated GLB exists. |
 
-## 12. Milestones and gates
+## 13. Milestones and gates
 
 ### M0 — Repository and contract reset
 - Mark 2.5D viewer and cutout manifest as legacy.
@@ -190,6 +201,7 @@ The following Blender 5.3-specific behaviors are treated as implementation const
 - **RNA properties:** add-on property annotations must be evaluated by Python at class-definition time. Avoid postponed/stringified annotations on classes that declare `bpy.props` properties.
 - **Headless runtime checks:** CI must run the pinned Blender 5.3 executable, import/register/unregister the extension, create a starter scene, save a `.blend`, reopen it, and verify expected data. Pure Python tests cannot validate `bpy`, RNA registration, operators, or exporter behavior.
 - **Retopology:** Blender's 5.3 manual says automatic remeshing is not a final solution for deformation topology. Voxel remesh is a sculpt/blockout tool; retopology must follow the intended deformation flow and be inspected manually.
+- **Shape-key sequencing:** finalize facial mesh topology before creating facial shape keys. Blender's 5.3 manual explains that shape keys store positions for the existing topology; vertex additions/deletions affect every key.
 - **Shape keys:** use relative shape keys for facial expressions and corrective deformations. Finalize mesh topology before authoring shape keys because vertex additions/deletions change the topology on which the keys depend.
 - **glTF animation:** Blender 5.3's exporter supports pose-bone and shape-key animation, but only supported transform/shape-key channels are exported. Each game animation must be explicitly organized as an exportable Action/NLA track. Export settings must include shape keys and animation, reset pose/shape-key state between actions where needed, and sample animation when unsampled curves could produce incorrect results.
 - **Skinning:** use a tested four-influence export budget per vertex unless the actual Three.js target demonstrates a justified need for eight. Do not export every influence indiscriminately.
@@ -197,7 +209,7 @@ The following Blender 5.3-specific behaviors are treated as implementation const
 
 These constraints are grounded in the Blender 5.3 extension, retopology, shape-key, armature, and glTF documentation. They do not remove the need for actual runtime and visual testing.
 
-## 13. Definition of done
+## 15. Definition of done
 
 Myriam is not considered a production 3D character until all of the following are true:
 
