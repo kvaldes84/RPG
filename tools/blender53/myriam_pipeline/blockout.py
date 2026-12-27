@@ -275,7 +275,7 @@ def build_blockout():
         "face": _collection("02_FACE"),
         "hair": _collection("03_HAIR"),
         "clothes": _collection("04_CLOTHING"),
-        "accessories": _collection("05_ACCESSORIES") if bpy.data.collections.get("05_ACCESSORIES") else _collection("05_ACCESSORIES"),
+        "accessories": _collection("05_ACCESSORIES"),
     }
     mats = _materials()
     root = bpy.data.objects.new("MYRIAM_ROOT_BLOCKOUT", None)
@@ -444,12 +444,12 @@ def build_blockout():
 
     # Clothing: cream high-neck shirt, cropped crimson tunic, pleated wrap skirt.
     _loft_z("Cream_Inner_Shirt", [
-        (1.075,0.0,0.0,0.128,0.078),(1.115,0.0,0.0,0.137,0.083),
+        (0.990,0.0,0.0,0.112,0.071),(1.035,0.0,0.0,0.128,0.078),
         (1.205,0.0,0.0,0.157,0.090),(1.285,0.0,0.0,0.151,0.080),
         (1.345,0.0,0.0,0.073,0.060)
     ], 32, groups["clothes"], mats["cream"], root)
     _loft_z("Crimson_Cropped_Tunic", [
-        (1.055,0.0,-0.004,0.137,0.085),(1.095,0.0,-0.004,0.145,0.090),
+        (0.985,0.0,-0.004,0.119,0.076),(1.035,0.0,-0.004,0.145,0.090),
         (1.195,0.0,-0.002,0.163,0.093),(1.270,0.0,0.0,0.160,0.088)
     ], 32, groups["clothes"], mats["crimson"], root)
     # Tunic trim and high collar.
@@ -462,8 +462,8 @@ def build_blockout():
     ], [(0.052,0.052),(0.052,0.052),(0.049,0.049)],
        groups["clothes"], mats["cream"], root, 20)
     _curve("Tunic_Gold_Hem", [
-        (-0.135,-0.035,1.055),(-0.070,-0.078,1.050),(0.0,-0.086,1.050),
-        (0.070,-0.078,1.050),(0.135,-0.035,1.055)
+        (-0.125,-0.035,0.985),(-0.070,-0.078,0.982),(0.0,-0.086,0.982),
+        (0.070,-0.078,0.982),(0.125,-0.035,0.985)
     ], groups["clothes"], mats["gold"], root, 0.004)
     # Long cream sleeves, exposed hands.
     for side, label in [(-1,"L"),(1,"R")]:
@@ -474,19 +474,19 @@ def build_blockout():
            groups["clothes"], mats["cream"], root, 14)
     # Hip belt and pleated short wrap skirt.
     _loft_z("Tan_Waist_Belt", [
-        (0.875,0.0,0.0,0.139,0.086),(0.910,0.0,0.0,0.140,0.087)
+        (0.925,0.0,0.0,0.139,0.086),(0.955,0.0,0.0,0.140,0.087)
     ], 40, groups["clothes"], mats["leather"], root)
-    _front_disc("Gold_Belt_Buckle", (0.0,-0.091,0.892), 0.030,0.026,0.006,
+    _front_disc("Gold_Belt_Buckle", (0.0,-0.091,0.940), 0.030,0.026,0.006,
                 groups["clothes"], mats["gold"], root, 3, 24)
     _loft_z("Crimson_Pleated_Wrap_Skirt", [
-        (0.640,0.0,0.0,0.180,0.112,0.075),
-        (0.690,0.0,0.0,0.165,0.102,0.070),
-        (0.770,0.0,0.0,0.145,0.090,0.035),
-        (0.820,0.0,0.0,0.143,0.088,0.010)
+        (0.650,0.0,0.0,0.180,0.112,0.075),
+        (0.700,0.0,0.0,0.165,0.102,0.070),
+        (0.825,0.0,0.0,0.145,0.090,0.035),
+        (0.900,0.0,0.0,0.143,0.088,0.010)
     ], 48, groups["clothes"], mats["crimson_dark"], root, pleats=9)
     _curve("Skirt_Gold_Hem_Front", [
-        (-0.160,-0.075,0.652),(-0.090,-0.105,0.638),(0.0,-0.115,0.642),
-        (0.090,-0.105,0.638),(0.160,-0.075,0.652)
+        (-0.160,-0.075,0.662),(-0.090,-0.105,0.648),(0.0,-0.115,0.652),
+        (0.090,-0.105,0.648),(0.160,-0.075,0.662)
     ], groups["clothes"], mats["gold"], root, 0.003)
     # Cream thigh-highs and crimson top bands.
     for side, label in [(-1,"L"),(1,"R")]:
@@ -528,11 +528,11 @@ def build_blockout():
         (0.070,0.510),(0.050,0.535),(0.075,0.565),(0.100,0.535),(0.090,0.500)
     ], 0.270, 0.010, groups["accessories"], mats["horn"], root)
     # Rear waist scarf and two long orange-gold tails.
-    _sweep("Scarf_Knot", [(0.0,0.080,0.875),(0.0,0.105,0.860)],
+    _sweep("Scarf_Knot", [(0.0,0.080,0.940),(0.0,0.105,0.925)],
            [(0.050,0.028),(0.045,0.025)], groups["accessories"], mats["gold"], root, 12)
     for side, label in [(-1,"L"),(1,"R")]:
         _sweep(f"Scarf_Tail_{label}", [
-            (side*0.025,0.105,0.865),(side*0.055,0.150,0.760),
+            (side*0.025,0.105,0.935),(side*0.055,0.150,0.830),
             (side*0.070,0.195,0.650),(side*0.060,0.235,0.555)
         ], [(0.028,0.018),(0.025,0.016),(0.018,0.013),(0.002,0.002)],
            groups["accessories"], mats["hair_gold"], root, 12)
@@ -561,7 +561,7 @@ def build_blockout():
     # Stage metadata: normalized proportion study, not a canonical height.
     scene["myriam_model_status"] = "blockout"
     scene["myriam_blockout_stage"] = "M2_proportion_and_silhouette"
-    scene["myriam_blockout_height_units"] = 1.90
+    scene["myriam_blockout_height_units"] = 1.78
     scene["myriam_scale_status"] = "unlocked_until_reference_measurement"
     scene["myriam_blockout_note"] = (
         "Full-volume custom mesh blockout. No primitive character assembly. "
