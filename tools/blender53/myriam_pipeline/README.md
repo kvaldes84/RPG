@@ -16,9 +16,12 @@ Current capabilities:
 - Clean source-project bootstrap with semantic collections, review cameras, studio lights, reference anchors, metric units, and render settings.
 - Saved-project validation after reopening generated `.blend` files.
 - Blender-native extension validation and packaging in CI.
-- A pinned MPFB 2.0.18 integration is being tested as the source of animation-ready base topology and a facial/body authoring rig. MPFB is a build-time dependency only; the generated Blender project will be self-contained.
+- Pinned MPFB 2.0.18 runs under Blender 5.3 to generate a full-volume, UV-mapped anatomical base mesh.
+- The selected MPFB `game_engine` body rig is generated and validated in Blender 5.3. The source has 53 bones; the saved base has 52 deform bones plus a non-deforming Root and a verified four-influence weight budget.
+- MPFB's 163-bone `default` preset was rejected after its generated neck/jaw positions failed anatomical inspection.
+- MPFB is a build-time dependency only; the generated Blender project is self-contained.
 
-The starter `.blend` is a **project scaffold only**. It intentionally contains no character meshes, sculpt, UVs, textures, rig, or animation. It must never be described as Myriam's model.
+The original starter `.blend` remains a **project scaffold only**. A separate generated base `.blend` now contains real 3D mesh, UVs, skinning, and the selected body rig. That base is a technical foundation, not finished Myriam art.
 
 A first custom loft/sweep blockout was generated and then rejected by internal visual review: despite being volumetric, it read as disconnected primitive-like parts and did not meet the anime character target. It is not an approved asset and has been removed from the active build pipeline.
 
@@ -28,8 +31,8 @@ Current modeling direction:
 - Add hand-painted/anime materials, facial expression support, and the final runtime rig only after the sculpt is approved.
 
 Not yet implemented:
-- MPFB 2.0.18 installation and Blender 5.3 runtime validation.
-- Myriam-specific sculpt, clothing, hair, and accessories.
+- Myriam-specific sculpt and anime face/hair proportions.
+- Clothing, horns, tail, daggers, and accessories.
 - Final UVs/materials, facial shapes, animation rig, and game export.
 - Animation-ready retopology and UV validation.
 - Hand-painted textures and Blender/Three.js material parity.
@@ -53,10 +56,10 @@ These are separate production milestones. The extension and scaffold must not cl
 - Runtime asset: `assets/characters/myriam/myriam.glb`.
 - Blender authoring: Z-up, -Y front; GLB export converts to runtime Y-up, +Z forward.
 - Units: meters; origin: ground center.
-- Character height: intentionally unset until measured against the approved full-body reference.
+- Target character height: 1.57 m from the primary approved reference; final scale application is deferred until the model is complete because horn-tip inclusion is unspecified.
 - Bind pose: A-pose.
 - Runtime: Three.js 0.180.
 
 ## Verification boundary
 
-CI runs the actual Blender 5.3 executable to validate/build the extension, smoke-test add-on registration, create the starter project, reopen it, and validate its scene structure. A passing scaffold test does not prove character modeling, deformation, animation, visual quality, or GLB runtime quality.
+CI runs the actual Blender 5.3 executable to validate/build the extension, generate the MPFB base, reopen the saved project, validate the selected game_engine rig, enforce the four-influence weight budget, and render four review views. Passing these tests proves the technical base only; it does not prove finished character modeling, custom-bone deformation, facial animation, visual quality, or GLB runtime quality.
