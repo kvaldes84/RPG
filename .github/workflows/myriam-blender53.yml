@@ -54,35 +54,57 @@ jobs:
       - name: Smoke-test add-on registration and contract loading
         run: |
           blender --background --factory-startup --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import bpy; import myriam_pipeline; contract = myriam_pipeline.load_character_contract(Path.cwd()); assert contract['productionTarget'] == 'full-3d'; myriam_pipeline.register(); assert hasattr(bpy.types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam 3D contract and add-on registration smoke test passed')"
+      - name: Fetch pinned MPFB 2.0.18 source
+        run: |
+          git init "$RUNNER_TEMP/mpfb2"
+          git -C "$RUNNER_TEMP/mpfb2" remote add origin https://github.com/makehumancommunity/mpfb2.git
+          git -C "$RUNNER_TEMP/mpfb2" fetch --depth 1 origin 30c159e4632ce72a6c0c6ec9650987cf432608cc
+          git -C "$RUNNER_TEMP/mpfb2" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/mpfb2" rev-parse HEAD)" = "30c159e4632ce72a6c0c6ec9650987cf432608cc"
+      - name: Build and validate MPFB extension with Blender 5.3
+        run: |
+          blender --command extension build \
+            --source-dir "$RUNNER_TEMP/mpfb2/src/mpfb" \
+            --output-filepath "$RUNNER_TEMP/mpfb-2.0.18.zip"
+          blender --command extension validate "$RUNNER_TEMP/mpfb-2.0.18.zip"
+      - name: Install MPFB 2.0.18 into isolated Blender user repository
+        run: |
+          if ! blender --command extension repo-list | grep -q "user_default"; then
+            blender --command extension repo-add user_default \
+              --name "User Default" \
+              --directory "$RUNNER_TEMP/blender-user-default"
+          fi
+          blender --command extension install-file -r user_default -e \
+            "$RUNNER_TEMP/mpfb-2.0.18.zip"
       - name: Create clean Blender source-project scaffold
         run: |
           blender --background --factory-startup \
             --python tools/blender53/myriam_pipeline/bootstrap_project.py \
             -- --output "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend"
-      - name: Build full-volume Myriam 3D proportion blockout
+      - name: Generate full-3D Myriam base mesh and facial authoring rig
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
-            --python tools/blender53/myriam_pipeline/blockout.py \
-            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.blend"
-      - name: Reopen and validate saved Blender project and blockout
+            --python tools/blender53/myriam_pipeline/mpfb_base.py \
+            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.blend"
+      - name: Reopen and validate saved Blender project and MPFB base
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             --python tools/blender53/myriam_pipeline/validate_project.py
-          blender --background "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
-            --python tools/blender53/myriam_pipeline/validate_blockout.py
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/validate_mpfb_base.py
           cp "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
-          cp "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
-            "$GITHUB_WORKSPACE/Myriam_3D_Blockout.blend"
-      - name: Render blockout review image with CPU Cycles
+          cp "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            "$GITHUB_WORKSPACE/Myriam_MPFB_Base.blend"
+      - name: Render MPFB base review views with CPU Cycles
         continue-on-error: true
         run: |
           set +e
-          blender --background "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
             --python tools/blender53/myriam_pipeline/render_preview.py \
-            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.png"
+            -- --output "$RUNNER_TEMP/Myriam_MPFB_Base.png"
           render_status=$?
-          for preview in "$RUNNER_TEMP"/Myriam_3D_Blockout*.png; do
+          for preview in "$RUNNER_TEMP"/Myriam_MPFB_Base*.png; do
             if [ -f "$preview" ]; then
               cp "$preview" "$GITHUB_WORKSPACE/"
             fi
@@ -90,11 +112,11 @@ jobs:
           exit $render_status
       - uses: actions/upload-artifact@v4
         with:
-          name: Myriam-Blender-5.3-3D-Blockout
+          name: Myriam-Blender-5.3-MPFB-Base
           path: |
             Myriam_Character_Pipeline_Blender_5_3.zip
             Myriam_Blender_5_3_Project_Scaffold.blend
-            Myriam_3D_Blockout.blend
-            Myriam_3D_Blockout*.png
+            Myriam_MPFB_Base.blend
+            Myriam_MPFB_Base*.png
           if-no-files-found: warn
           retention-days: 14
