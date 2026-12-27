@@ -45,10 +45,10 @@ def prune_to_four(mesh, armature):
     if bones.get("Root") is None or bones.get("pelvis") is None:
         raise RuntimeError("MPFB game_engine rig must contain Root and pelvis bones.")
 
-    deform_names = {bone.name for bone in bones if bone.use_deform}
+    bone_names = {bone.name for bone in bones}
     old_group_indices = {
         group.index for group in mesh.vertex_groups
-        if group.name in deform_names
+        if group.name in bone_names
     }
     kept_by_vertex = {}
     for vertex in mesh.data.vertices:
@@ -69,7 +69,7 @@ def prune_to_four(mesh, armature):
 
     # Remove only deform groups. MPFB helper/mask groups remain intact.
     for group in list(mesh.vertex_groups):
-        if group.name in deform_names:
+        if group.name in bone_names:
             mesh.vertex_groups.remove(group)
 
     bones["Root"].use_deform = False
