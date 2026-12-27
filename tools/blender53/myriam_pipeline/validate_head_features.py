@@ -36,8 +36,8 @@ def main(argv=None):
         raise RuntimeError("Pointed-ear shape key is not enabled for the prototype.")
 
     expected_parent = {
-        "Myriam_eye_l_Sclera": "eye_l",
-        "Myriam_eye_r_Sclera": "eye_r",
+        "Myriam_eye_l_Sclera": "head",
+        "Myriam_eye_r_Sclera": "head",
         "Myriam_Horn_Left": "head",
         "Myriam_Horn_Right": "head",
         "Myriam_Smirk": "head",
@@ -47,10 +47,14 @@ def main(argv=None):
         obj = bpy.data.objects.get(object_name)
         if obj is None:
             raise RuntimeError(f"Missing required head feature object: {object_name}")
-        if obj.parent != armature or obj.parent_type != "BONE" or obj.parent_bone != bone_name:
-            raise RuntimeError(f"{object_name} is not attached to armature bone {bone_name}.")
-        if obj.type == "MESH" and (len(obj.data.vertices) < 3 or len(obj.data.polygons) < 1):
+        if obj.parent != armature or obj.parent_type != "OBJECT":
+            raise RuntimeError(f"{object_name} is not parented to the character armature.")
+        if obj.type != "MESH" or len(obj.data.vertices) < 3 or len(obj.data.polygons) < 1:
             raise RuntimeError(f"{object_name} has no usable mesh geometry.")
+        if obj.vertex_groups.get(bone_name) is None:
+            raise RuntimeError(f"{object_name} is missing its {bone_name} attachment weights.")
+        if not any(mod.type == "ARMATURE" and mod.object == armature for mod in obj.modifiers):
+            raise RuntimeError(f"{object_name} is missing its armature attachment modifier.")
 
     if not any(mod.type == "ARMATURE" and mod.object == armature for mod in body.modifiers):
         raise RuntimeError("Base body lost its armature modifier.")
