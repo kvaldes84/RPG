@@ -14,17 +14,23 @@ Current capabilities:
 - Blender 5.3.x version gate.
 - Guided project-root selection and full 3D contract validation.
 - Clean source-project bootstrap with semantic collections, review cameras, studio lights, reference anchors, metric units, and render settings.
-- First full-volume proportion blockout generated from custom lofted/swept meshes and authored curves, not scaled primitive props.
-- Saved-project and blockout validation after reopening generated `.blend` files.
-- Blender-native extension validation, packaging, blockout rendering, and artifact upload in CI.
+- Saved-project validation after reopening generated `.blend` files.
+- Blender-native extension validation and packaging in CI.
+- A pinned MPFB 2.0.18 integration is being tested as the source of animation-ready base topology and a facial/body authoring rig. MPFB is a build-time dependency only; the generated Blender project will be self-contained.
 
 The starter `.blend` is a **project scaffold only**. It intentionally contains no character meshes, sculpt, UVs, textures, rig, or animation. It must never be described as Myriam's model.
 
-The current blockout is only a proportion/silhouette study. It is not final character art.
+A first custom loft/sweep blockout was generated and then rejected by internal visual review: despite being volumetric, it read as disconnected primitive-like parts and did not meet the anime character target. It is not an approved asset and has been removed from the active build pipeline.
+
+Current modeling direction:
+- Use the CC0 MPFB base mesh and weights as a topology/rig foundation, then perform Myriam-specific proportion sculpting and retopology.
+- Build original 3D hair clumps, layered clothing, horns, tail, daggers, and accessories as full-volume geometry.
+- Add hand-painted/anime materials, facial expression support, and the final runtime rig only after the sculpt is approved.
 
 Not yet implemented:
-- Approved front/side/back reference-image alignment.
-- Final high-resolution sculpt and animation-ready retopology.
+- MPFB 2.0.18 installation and Blender 5.3 runtime validation.
+- Myriam-specific sculpt, clothing, hair, and accessories.
+- Final UVs/materials, facial shapes, animation rig, and game export.
 - Animation-ready retopology and UV validation.
 - Hand-painted textures and Blender/Three.js material parity.
 - Production deform rig, skinning, facial controls, and animation.
