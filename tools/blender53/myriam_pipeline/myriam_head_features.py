@@ -493,7 +493,7 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
     for index in range(17):
         t = index / 16
         x_target = -0.023 + 0.046 * t
-        z_target = 0.629 + 0.0035 * (t - 0.5) + 0.002 * math.sin(math.pi * t)
+        z_target = 0.629 + 0.010 * (t - 0.5) + 0.0025 * math.sin(math.pi * t)
         ranked = sorted(
             candidates,
             key=lambda item: (
@@ -537,9 +537,9 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
         collection, "Myriam_Smirk", points, 0.0009, mouth_material, armature, radial_count=7
     )
 
-    fang_base = points[-2] + normals[-2] * 0.002
-    fang_tip = fang_base + normals[-2] * 0.002 + Vector((0, 0, -0.008))
-    fang_width = 0.0030
+    fang_base = points[-2] + normals[-2] * 0.003
+    fang_tip = fang_base + normals[-2] * 0.004 + Vector((0, 0, -0.012))
+    fang_width = 0.0035
     side = Vector((1, 0, 0))
     verts = [
         tuple(fang_base - side * fang_width),
