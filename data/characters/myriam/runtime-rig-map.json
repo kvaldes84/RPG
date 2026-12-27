@@ -204,5 +204,12 @@
       "reason": "The runtime foot bones begin at the ankle joint; an extra deform bone is not required unless later deformation tests show a defect."
     }
   ],
-  "rejectedPresetPolicy": "Do not instantiate MPFB default rig. Explicit eye/jaw reference coordinates from its JSON may be used only as static placement data."
+  "rejectedPresetPolicy": "Do not instantiate MPFB default rig. Explicit eye/jaw reference coordinates from its JSON may be used only as static placement data.",
+  "armatureAlignment": {
+    "method": "uniform-scale-and-translation",
+    "fit": "align game_engine skeleton rest-height bounds to visible body mesh world-height bounds; center X/Y; preserve mesh world transform",
+    "applyBeforeWeightReduction": true,
+    "exportRequirement": "bake armature object transform into rest skeleton before GLB export",
+    "status": "implemented_pending_blender_5_3_revalidation"
+  }
 }
