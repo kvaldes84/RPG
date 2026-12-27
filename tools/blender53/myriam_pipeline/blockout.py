@@ -582,6 +582,22 @@ def build_blockout():
     scene.camera = bpy.data.objects.get("CAM_FRONT")
     if scene.camera:
         scene.camera.data.ortho_scale = 2.20
+    # Open the file in a colored front-camera view; users can orbit freely.
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            space = area.spaces.active
+            try:
+                space.shading.type = "SOLID"
+                space.shading.color_type = "MATERIAL"
+                space.shading.light = "STUDIO"
+                space.shading.show_shadows = True
+                space.shading.show_cavity = True
+                if space.region_3d:
+                    space.region_3d.view_perspective = "CAMERA"
+            except (AttributeError, TypeError, ValueError):
+                pass
     scene.render.resolution_x = 1200
     scene.render.resolution_y = 1600
     scene.render.resolution_percentage = 100
