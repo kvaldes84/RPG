@@ -11,7 +11,11 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from rig_weights import prune_to_four, rig_stats
 
 MPFB_COMMIT = "30c159e4632ce72a6c0c6ec9650987cf432608cc"
 MPFB_VERSION = "2.0.18"
@@ -133,12 +137,16 @@ def generate_base():
     bpy.context.view_layer.objects.active = basemesh
     TargetService.bake_targets(basemesh)
 
-    # Use MPFB's complete facial/body rig as the authoring foundation.
-    armature = HumanService.add_builtin_rig(basemesh, "default", import_weights=True)
+    # The MPFB default preset has malformed generated neck/jaw bone positions.
+    # Use its explicit-joint game_engine body rig and add Myriam-specific facial/
+    # secondary bones in later pipeline stages.
+    armature = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
     if armature is None or armature.type != "ARMATURE":
-        raise RuntimeError("MPFB failed to create its default weighted armature.")
+        raise RuntimeError("MPFB failed to create its game_engine weighted armature.")
     armature.name = "Myriam_Armature"
     armature.data.name = "Myriam_Armature_Data"
+    rig_before_pruning = rig_stats(basemesh, armature)
+    rig_after_pruning = prune_to_four(basemesh, armature)
 
     root_collection = _collection("MYRIAM_3D")
     body_collection = _collection("01_BODY")
@@ -169,12 +177,12 @@ def generate_base():
     scene["myriam_base_mesh_provider"] = f"MPFB {MPFB_VERSION}"
     scene["myriam_base_mesh_commit"] = MPFB_COMMIT
     scene["myriam_base_mesh_license"] = "CC0-1.0"
-    scene["myriam_base_mesh_rig"] = "default"
+    scene["myriam_base_mesh_rig"] = "game_engine"
     scene["myriam_base_mesh_targets"] = ",".join(loaded_targets)
     scene["myriam_scale_status"] = "reference_confirmed_pending_final_geometry"
     scene["myriam_base_mesh_note"] = (
-        "Technical full-3D base with MPFB topology and weights, stylized by MPFB targets. "
-        "Not final sculpt, Myriam hair/clothing/accessories, textures, or game export."
+        "Technical full-3D base with MPFB topology and a four-influence game_engine body rig. "
+        "Facial and secondary bones, Myriam sculpt, hair/clothing/accessories, textures, and game export remain pending."
     )
     root["myriam_model_status"] = "mpfb_base"
     root["myriam_target_height_m"] = 1.57
@@ -183,28 +191,15 @@ def generate_base():
     height = bounds[5] - bounds[4]
     scene["myriam_base_mesh_height_m"] = round(height, 4)
     scene["myriam_target_height_m"] = 1.57
-    bone_names = [bone.name for bone in armature.data.bones]
-    bone_group_indices = {
-        group.index for group in basemesh.vertex_groups
-        if group.name in armature.data.bones
-    }
-    max_bone_influences = 0
-    weighted_vertices = 0
-    for vertex in basemesh.data.vertices:
-        influences = [
-            item for item in vertex.groups
-            if item.group in bone_group_indices and item.weight > 1e-5
-        ]
-        max_bone_influences = max(max_bone_influences, len(influences))
-        weighted_vertices += int(bool(influences))
     return basemesh, armature, {
         "vertices": len(basemesh.data.vertices),
         "faces": len(basemesh.data.polygons),
         "uv_layers": len(basemesh.data.uv_layers),
-        "vertex_groups": len(basemesh.vertex_groups),
+        "vertex_group_count": len(basemesh.vertex_groups),
         "vertex_group_names": [group.name for group in basemesh.vertex_groups],
-        "bones": len(armature.data.bones),
-        "bone_names": bone_names,
+        "rig_preset": "game_engine",
+        "rig_before_pruning": rig_before_pruning,
+        "rig_after_pruning": rig_after_pruning,
         "bone_positions": {
             bone.name: {
                 "head_local": [round(float(value), 5) for value in bone.head_local],
@@ -215,11 +210,6 @@ def generate_base():
             }
             for bone in armature.data.bones
         },
-        "deform_bones": [bone.name for bone in armature.data.bones if bone.use_deform],
-        "nondeform_bones": [bone.name for bone in armature.data.bones if not bone.use_deform],
-        "weighted_vertices": weighted_vertices,
-        "weight_coverage": round(weighted_vertices / max(1, len(basemesh.data.vertices)), 4),
-        "max_bone_influences": max_bone_influences,
         "height_m": round(height, 4),
         "bounds": [round(v, 4) for v in bounds],
         "targets": loaded_targets,
@@ -249,8 +239,15 @@ def validate_base_scene():
         raise RuntimeError("Base mesh has no UV layer.")
     if len(basemesh.vertex_groups) < 40:
         raise RuntimeError("Base mesh is missing expected deformation/helper vertex groups.")
-    if len(armature.data.bones) < 100:
-        raise RuntimeError(f"Expected full authoring rig; found {len(armature.data.bones)} bones.")
+    if len(armature.data.bones) != 53:
+        raise RuntimeError(f"Expected the 53-bone MPFB game_engine rig; found {len(armature.data.bones)}.")
+    if armature.data.bones["Root"].use_deform or "Root" in basemesh.vertex_groups:
+        raise RuntimeError("Runtime Root must be non-deforming and unweighted.")
+    stats = rig_stats(basemesh, armature)
+    if stats["max_bone_influences"] > 4 or stats["weight_coverage"] != 1.0:
+        raise RuntimeError("Base runtime rig does not meet the four-influence/coverage budget.")
+    if stats["max_weight_sum_error"] > 1e-4:
+        raise RuntimeError("Base runtime rig weights are not normalized.")
     if scene.get("myriam_base_mesh_provider") != f"MPFB {MPFB_VERSION}":
         raise RuntimeError("Base mesh provider/version metadata mismatch.")
     if scene.get("myriam_scale_status") != "reference_confirmed_pending_final_geometry":
@@ -266,6 +263,11 @@ def validate_base_scene():
         "uv_layers": len(basemesh.data.uv_layers),
         "vertex_groups": len(basemesh.vertex_groups),
         "bones": len(armature.data.bones),
+        "deform_bones": len(stats["deform_bones"]),
+        "nondeform_bones": len(stats["nondeform_bones"]),
+        "max_bone_influences": stats["max_bone_influences"],
+        "weight_coverage": stats["weight_coverage"],
+        "max_weight_sum_error": stats["max_weight_sum_error"],
         "dimensions_m": [round(v, 4) for v in dimensions],
         "status": scene["myriam_model_status"],
     }
