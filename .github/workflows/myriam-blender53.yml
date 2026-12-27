@@ -58,17 +58,31 @@ jobs:
           blender --background --factory-startup \
             --python tools/blender53/myriam_pipeline/bootstrap_project.py \
             -- --output "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend"
-      - name: Reopen and validate saved Blender project
+      - name: Build full-volume Myriam 3D proportion blockout
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
+            --python tools/blender53/myriam_pipeline/blockout.py \
+            -- --output "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
+            --render "$RUNNER_TEMP/Myriam_3D_Blockout.png"
+      - name: Reopen and validate saved Blender project and blockout
         run: |
           blender --background "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             --python tools/blender53/myriam_pipeline/validate_project.py
+          blender --background "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
+            --python tools/blender53/myriam_pipeline/validate_blockout.py
           cp "$RUNNER_TEMP/Myriam_Blender_5_3_Project_Scaffold.blend" \
             "$GITHUB_WORKSPACE/Myriam_Blender_5_3_Project_Scaffold.blend"
+          cp "$RUNNER_TEMP/Myriam_3D_Blockout.blend" \
+            "$GITHUB_WORKSPACE/Myriam_3D_Blockout.blend"
+          cp "$RUNNER_TEMP/Myriam_3D_Blockout.png" \
+            "$GITHUB_WORKSPACE/Myriam_3D_Blockout.png"
       - uses: actions/upload-artifact@v4
         with:
           name: Myriam-Blender-5.3-Production-Starter
           path: |
             Myriam_Character_Pipeline_Blender_5_3.zip
             Myriam_Blender_5_3_Project_Scaffold.blend
+            Myriam_3D_Blockout.blend
+            Myriam_3D_Blockout.png
           if-no-files-found: error
           retention-days: 14
