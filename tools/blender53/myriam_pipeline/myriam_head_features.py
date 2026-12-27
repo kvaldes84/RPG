@@ -71,10 +71,13 @@ def _attach_to_bone(obj, armature, bone_name):
         obj.select_set(True)
         bpy.ops.object.convert(target="MESH")
         obj.select_set(False)
+    bpy.context.view_layer.update()
     world_matrix = obj.matrix_world.copy()
     obj.parent = armature
     obj.parent_type = "OBJECT"
+    bpy.context.view_layer.update()
     obj.matrix_world = world_matrix
+    bpy.context.view_layer.update()
     if obj.type != "MESH":
         raise RuntimeError(f"{obj.name} must be mesh geometry before rig attachment.")
     group = obj.vertex_groups.new(name=bone_name)
