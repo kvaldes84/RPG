@@ -65,6 +65,8 @@ def _set_curve_origin(obj, anchor_world):
 def _attach_to_bone(obj, armature, bone_name):
     """Attach a rigid feature through a one-bone armature skin, not fragile bone parenting."""
     if obj.type == "CURVE":
+        for selected in list(bpy.context.selected_objects):
+            selected.select_set(False)
         bpy.context.view_layer.objects.active = obj
         obj.select_set(True)
         bpy.ops.object.convert(target="MESH")
