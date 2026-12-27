@@ -16,6 +16,11 @@ REQUIRED_MESH_GROUPS = {
     "armor", "tail", "scarf", "weapons", "accessories",
 }
 REQUIRED_BONES = {"root", "pelvis", "head", "jaw"}
+REQUIRED_NON_DEFORM_BONES = {"eye_l", "eye_r"}
+REQUIRED_FACE_KEYS = {
+    "Blink_L", "Blink_R", "Blink_Both", "Smirk", "Smile", "Frown",
+    "Mouth_Open", "Brow_Raise_L", "Brow_Raise_R",
+}
 REQUIRED_MATERIALS = {
     "MAT_Skin", "MAT_Hair", "MAT_Eyes", "MAT_Cloth_Cream",
     "MAT_Cloth_Crimson", "MAT_Leather", "MAT_Metal_Copper",
@@ -86,10 +91,15 @@ def validate_character_contract(data: dict) -> list[str]:
         errors.append("scale must be an object.")
     else:
         height = scale.get("targetHeightMeters")
-        if not isinstance(height, (int, float)) or isinstance(height, bool) or not math.isfinite(height) or height <= 0:
-            errors.append("targetHeightMeters must be a positive finite number.")
-        if scale.get("status") not in {"provisional", "approved"}:
-            errors.append("Scale status must be provisional or approved.")
+        status = scale.get("status")
+        if status == "pending_reference_measurement":
+            if height is not None:
+                errors.append("targetHeightMeters must remain null until the approved reference is measured.")
+        elif status in {"provisional", "approved"}:
+            if not isinstance(height, (int, float)) or isinstance(height, bool) or not math.isfinite(height) or height <= 0:
+                errors.append("targetHeightMeters must be a positive finite number once measured.")
+        else:
+            errors.append("Scale status must be pending_reference_measurement, provisional, or approved.")
 
     if data.get("bindPose") != "A_POSE":
         errors.append("bindPose must be A_POSE.")
@@ -103,6 +113,18 @@ def validate_character_contract(data: dict) -> list[str]:
     bones = _unique_nonempty_strings(data.get("requiredDeformBones"), "requiredDeformBones", errors)
     if not REQUIRED_BONES.issubset(bones):
         errors.append("requiredDeformBones must include root, pelvis, head, and jaw.")
+    non_deform_bones = _unique_nonempty_strings(
+        data.get("requiredNonDeformBones"), "requiredNonDeformBones", errors
+    )
+    if not REQUIRED_NON_DEFORM_BONES.issubset(non_deform_bones):
+        errors.append("requiredNonDeformBones must include both eye aim/attachment bones.")
+    if bones.intersection(non_deform_bones):
+        errors.append("A bone cannot be both deforming and non-deforming.")
+    face_keys = _unique_nonempty_strings(
+        data.get("requiredFacialShapeKeys"), "requiredFacialShapeKeys", errors
+    )
+    if not REQUIRED_FACE_KEYS.issubset(face_keys):
+        errors.append("requiredFacialShapeKeys is missing one or more baseline expressions.")
     materials = _unique_nonempty_strings(data.get("requiredMaterialSlots"), "requiredMaterialSlots", errors)
     if not REQUIRED_MATERIALS.issubset(materials):
         errors.append("requiredMaterialSlots is missing one or more required materials.")
