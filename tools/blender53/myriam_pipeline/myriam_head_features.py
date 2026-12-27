@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
@@ -35,6 +36,23 @@ def _link_object(collection, obj):
     for current in list(obj.users_collection):
         current.objects.unlink(obj)
     collection.objects.link(obj)
+
+
+def _set_mesh_origin(obj, anchor_world):
+    anchor = Vector(anchor_world)
+    for vertex in obj.data.vertices:
+        vertex.co -= anchor
+    obj.location = anchor
+
+
+def _set_curve_origin(obj, anchor_world):
+    anchor = Vector(anchor_world)
+    for spline in obj.data.splines:
+        for point in spline.points:
+            point.co.xyz -= anchor
+        for point in spline.bezier_points:
+            point.co -= anchor
+    obj.location = anchor
 
 
 def _parent_to_bone(obj, armature, bone_name):
@@ -137,6 +155,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
     mesh.update()
     eye = bpy.data.objects.new(f"Myriam_{bone_name}_Sclera", mesh)
     collection.objects.link(eye)
+    _set_mesh_origin(eye, center)
     for polygon in mesh.polygons:
         polygon.use_smooth = True
     solidify = eye.modifiers.new("Sclera_Thickness", "SOLIDIFY")
@@ -173,6 +192,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         data.update()
         obj = bpy.data.objects.new(label, data)
         collection.objects.link(obj)
+        _set_mesh_origin(obj, disc_center)
         for poly in data.polygons:
             poly.use_smooth = True
         _parent_to_bone(obj, armature, bone_name)
@@ -206,6 +226,8 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
             point.co = (*coordinate, 1.0)
         obj = bpy.data.objects.new(label, curve)
         collection.objects.link(obj)
+        anchor = sum((Vector(point) for point in points), Vector()) / len(points)
+        _set_curve_origin(obj, anchor)
         obj.data.materials.append(material)
         _parent_to_bone(obj, armature, bone_name)
         return obj
@@ -236,6 +258,7 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         lash_mesh.materials.append(outline)
         lash_obj = bpy.data.objects.new(f"Myriam_{bone_name}_Lash_{lash_index}", lash_mesh)
         collection.objects.link(lash_obj)
+        _set_mesh_origin(lash_obj, base)
         _parent_to_bone(lash_obj, armature, bone_name)
         lash_objects.append(lash_obj)
 
@@ -293,6 +316,7 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     collection.objects.link(obj)
+    _set_mesh_origin(obj, points[0])
     for polygon, material_index in zip(mesh.polygons, material_ids):
         polygon.material_index = material_index
         polygon.use_smooth = True
@@ -306,6 +330,9 @@ def _point_ears(body, armature):
         raise RuntimeError("MPFB base mesh is missing the ears vertex group.")
     if body.data.shape_keys is None:
         body.shape_key_add(name="Basis", from_mix=False)
+    existing = body.data.shape_keys.key_blocks.get("Myriam_Pointed_Ears")
+    if existing:
+        body.shape_key_remove(existing)
     key = body.shape_key_add(name="Myriam_Pointed_Ears", from_mix=False)
     inverse_armature = armature.matrix_world.inverted()
     inverse_body = body.matrix_world.inverted()
@@ -350,6 +377,8 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
         point.co = (*coordinate, 1.0)
     mouth = bpy.data.objects.new("Myriam_Smirk", curve)
     collection.objects.link(mouth)
+    mouth_anchor = sum((Vector(point) for point in points), Vector()) / len(points)
+    _set_curve_origin(mouth, mouth_anchor)
     curve.materials.append(mouth_material)
     _parent_to_bone(mouth, armature, "head")
 
@@ -370,6 +399,7 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
     mesh.update()
     fang = bpy.data.objects.new("Myriam_Small_Fang", mesh)
     collection.objects.link(fang)
+    _set_mesh_origin(fang, fang_base)
     _parent_to_bone(fang, armature, "head")
     return {"smirk_points": len(points), "fang": fang.name}
 
@@ -377,7 +407,6 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
 def build(output_path, report_path):
     body = bpy.data.objects.get("Myriam_Body_Base")
     armature = bpy.data.objects.get("Myriam_Armature")
-    root = bpy.data.objects.get("MYRIAM_ROOT")
     if not body or body.type != "MESH" or not armature or armature.type != "ARMATURE":
         raise RuntimeError("Open the validated Myriam MPFB base project before building head features.")
     if len(armature.data.bones) != 53:
@@ -391,6 +420,9 @@ def build(output_path, report_path):
     feature_collection = _collection(scene.collection, "02_FACE_AND_HORNS")
     eye_collection = _collection(scene.collection, "02A_EYES")
     horn_collection = _collection(scene.collection, "02B_HORNS")
+    for collection in (feature_collection, eye_collection, horn_collection):
+        for obj in list(collection.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
     _add_eye_bones(armature, mapping)
 
     sclera = _material("Myriam_Eye_Sclera", (0.96, 0.91, 0.82), 0.24)
@@ -424,12 +456,6 @@ def build(output_path, report_path):
     ]
     ear_result = _point_ears(body, armature)
     mouth_result = _mouth_smirk(feature_collection, body, armature, mouth_material, fang_material)
-
-    # Keep all head feature objects in a clear pipeline-owned hierarchy.
-    if root:
-        for collection in (feature_collection, eye_collection, horn_collection):
-            if collection.name not in [child.name for child in root.children]:
-                root.children.link(collection)
 
     scene["myriam_head_features_status"] = "3d_head_prototype"
     scene["myriam_head_features_notes"] = (
