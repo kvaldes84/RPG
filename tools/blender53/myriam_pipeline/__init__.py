@@ -1,5 +1,4 @@
 """Myriam Pipeline — Blender 5.3 extension; non-destructive first milestone."""
-from __future__ import annotations
 
 import bpy
 from pathlib import Path
