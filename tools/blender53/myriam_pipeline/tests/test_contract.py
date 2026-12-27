@@ -36,12 +36,12 @@ class Character3DContractTests(unittest.TestCase):
         data["requiredAnimationClips"].remove("MYR_Idle")
         self.assertTrue(any("duplicate" not in error and "requiredAnimationClips" in error for error in validate_character_contract(data)))
 
-    def test_height_remains_unset_until_reference_measurement(self):
-        self.assertIsNone(self.contract["scale"]["targetHeightMeters"])
-        self.assertEqual(self.contract["scale"]["status"], "pending_reference_measurement")
+    def test_reference_confirmed_height_is_accepted(self):
+        self.assertEqual(self.contract["scale"]["targetHeightMeters"], 1.57)
+        self.assertEqual(self.contract["scale"]["status"], "reference_confirmed")
         data = json.loads(json.dumps(self.contract))
-        data["scale"]["targetHeightMeters"] = 1.57
-        self.assertTrue(any("must remain null" in error for error in validate_character_contract(data)))
+        data["scale"]["targetHeightMeters"] = None
+        self.assertTrue(any("positive finite number" in error for error in validate_character_contract(data)))
 
     def test_eye_attachment_bones_are_not_deform_bones(self):
         deform = set(self.contract["requiredDeformBones"])
