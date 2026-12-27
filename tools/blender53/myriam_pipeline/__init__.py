@@ -8,7 +8,7 @@ from .contract import load_character_contract
 bl_info = {
     "name": "Myriam 3D Character Pipeline",
     "author": "OpenAI",
-    "version": (0, 2, 0),
+    "version": (0, 3, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > Myriam",
     "description": "Validate the full 3D Myriam production contract",
