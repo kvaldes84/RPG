@@ -1,4 +1,4 @@
-"""Render a small CPU-only review image from a saved Myriam blockout."""
+"""Render four CPU-only review angles from a saved Myriam blockout."""
 import argparse
 from pathlib import Path
 import sys
@@ -20,11 +20,23 @@ def main(argv=None):
     scene.cycles.use_denoising = True
     scene.render.resolution_percentage = 60
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = str(output)
-    bpy.ops.render.render(write_still=True)
-    if not output.is_file():
-        raise RuntimeError("Cycles did not produce the requested preview image.")
-    print("MYRIAM_BLOCKOUT_CPU_PREVIEW", output)
+
+    views = (
+        ("CAM_FRONT", output),
+        ("CAM_SIDE", output.with_name(output.stem + "_Side" + output.suffix)),
+        ("CAM_BACK", output.with_name(output.stem + "_Back" + output.suffix)),
+        ("CAM_THREE_QUARTER", output.with_name(output.stem + "_ThreeQuarter" + output.suffix)),
+    )
+    for camera_name, path in views:
+        camera = bpy.data.objects.get(camera_name)
+        if camera is None:
+            raise RuntimeError(f"Missing review camera: {camera_name}")
+        scene.camera = camera
+        scene.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        if not path.is_file():
+            raise RuntimeError(f"Cycles did not produce preview image: {path}")
+        print("MYRIAM_BLOCKOUT_PREVIEW", camera_name, path)
 
 
 if __name__ == "__main__":
