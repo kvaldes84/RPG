@@ -88,6 +88,8 @@ Build the deform rig only after the body and major clothing topology are stable.
 - Use the MPFB 53-bone `game_engine` rig as the main body/authoring foundation. Its Root bone is non-deforming, with its weights transferred to pelvis.
 - The verified runtime weight pass retains the strongest four bone influences per vertex and renormalizes them. It preserves 100% vertex coverage and a zero measured weight-sum error.
 - The runtime target is 69 bones: 66 deform bones (52 body-base bones plus 14 custom jaw/pony/tail/scarf bones) and 3 non-deform bones (root and two eye attachments). The custom bones still need final geometry, rest positions, weights, and pose validation.
+- The base pipeline fits the armature rest-space to the mesh while preserving the mesh world transform; this passed Blender 5.3 rest-bounds validation.
+- Bake the measured armature object transform into rest bones before final GLB export.
 - Validate deformation at joint extremes, not only in the bind pose.
 - Preserve stable semantic bone names and a versioned rig schema. Never rely on Blender-generated bone indices as stable runtime IDs.
 
