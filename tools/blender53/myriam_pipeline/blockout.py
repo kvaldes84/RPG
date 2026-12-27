@@ -608,7 +608,6 @@ def validate_blockout_scene():
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
-    parser.add_argument("--render", default="")
     args = parser.parse_args(argv)
     output = Path(args.output).expanduser().resolve()
     if output.suffix.lower() != ".blend":
@@ -620,12 +619,6 @@ def main(argv=None):
     report = validate_blockout_scene()
     bpy.ops.wm.save_as_mainfile(filepath=str(output), check_existing=False)
     print("MYRIAM_BLOCKOUT_RESULT", report)
-    if args.render:
-        render_path = Path(args.render).expanduser().resolve()
-        render_path.parent.mkdir(parents=True, exist_ok=True)
-        bpy.context.scene.render.filepath = str(render_path)
-        bpy.ops.render.render(write_still=True)
-        print("MYRIAM_BLOCKOUT_RENDER", render_path)
 
 
 if __name__ == "__main__":
