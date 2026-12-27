@@ -68,7 +68,20 @@
     {
       "name": "jaw",
       "parent": "head",
-      "weightSource": "MPFB default authoring rig jaw group"
+      "weightSource": "custom lower-jaw vertex selection and painted weights; do not import MPFB default jaw group",
+      "restPose": {
+        "head": [
+          0,
+          -0.05643,
+          0.70325
+        ],
+        "tail": [
+          0,
+          -0.1069,
+          0.6255
+        ],
+        "coordinateSpace": "MPFB armature-local reference coordinates"
+      }
     },
     {
       "name": "tail_01",
@@ -133,12 +146,36 @@
     {
       "name": "eye_l",
       "parent": "head",
-      "sourceBone": "eye.L"
+      "placement": {
+        "head": [
+          0.02889,
+          -0.11808,
+          0.73551
+        ],
+        "tail": [
+          0.03067,
+          -0.15606,
+          0.73256
+        ]
+      },
+      "placementSource": "explicit CUBE joint markers from MPFB rig.default.json; not the generated default armature"
     },
     {
       "name": "eye_r",
       "parent": "head",
-      "sourceBone": "eye.R"
+      "placement": {
+        "head": [
+          -0.02889,
+          -0.11808,
+          0.73551
+        ],
+        "tail": [
+          -0.03067,
+          -0.15606,
+          0.73256
+        ]
+      },
+      "placementSource": "explicit CUBE joint markers from MPFB rig.default.json; not the generated default armature"
     }
   ],
   "weightReduction": {
@@ -166,5 +203,6 @@
       "name": "ankle_l/ankle_r",
       "reason": "The runtime foot bones begin at the ankle joint; an extra deform bone is not required unless later deformation tests show a defect."
     }
-  ]
+  ],
+  "rejectedPresetPolicy": "Do not instantiate MPFB default rig. Explicit eye/jaw reference coordinates from its JSON may be used only as static placement data."
 }
