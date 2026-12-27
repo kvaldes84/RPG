@@ -1,3 +1,5 @@
+> **LEGACY DOCUMENT — NOT THE CURRENT PRODUCTION PLAN.** This document describes the abandoned 2.5D cutout-puppet approach. The corrected production target is a fully volumetric Blender 5.3 character. Do not use the layer manifest, 38-bone cutout rig, or 2.5D workflow below as the Myriam production specification. See [Myriam Full 3D Character Production Architecture](myriam/3d-character-production-architecture.md).
+
 # Production 2.5D Character Art and Rig Pipeline
 
 ## Decision
