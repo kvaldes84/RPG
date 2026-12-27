@@ -172,9 +172,10 @@ The add-on must use Blender 5.3's extension manifest and packaging/validation co
 - Gate: reproducible .blend starter project and automated runtime tests.
 
 ### M2 — 3D design blockout
-- Model full-volume body, head, hair masses, clothing silhouettes, horns, tail, and accessories.
-- Inspect front, side, rear, and three-quarter views.
+- Build full-volume body, head, hair masses, clothing silhouettes, horns, tail, face details, and accessories from custom lofted/swept mesh surfaces and authored curves—not scaled primitive props.
+- Inspect front, side, rear, and three-quarter views. Keep the blockout unrigged and unscaled; its purpose is silhouette and proportion review.
 - Gate: approved proportions and recognizable Myriam silhouette before detail work.
+- Current status: first volumetric blockout builder is implemented; Blender 5.3 reopen validation and preview rendering are being exercised in CI.
 
 ### M3 — Hero modeling and retopology
 - Sculpt/model approved forms; create animation-ready retopology.
