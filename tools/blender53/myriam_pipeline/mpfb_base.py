@@ -325,6 +325,21 @@ def validate_base_scene():
     if armature.data.bones["Root"].use_deform or "Root" in basemesh.vertex_groups:
         raise RuntimeError("Runtime Root must be non-deforming and unweighted.")
     stats = rig_stats(basemesh, armature)
+    armature_bounds = _armature_space_bounds(basemesh, armature)
+    bone_points = [
+        coordinate
+        for bone in armature.data.bones
+        for coordinate in (bone.head_local, bone.tail_local)
+    ]
+    bone_bounds = (
+        min(point.x for point in bone_points), max(point.x for point in bone_points),
+        min(point.y for point in bone_points), max(point.y for point in bone_points),
+        min(point.z for point in bone_points), max(point.z for point in bone_points),
+    )
+    if abs(armature_bounds[4] - bone_bounds[4]) > 0.05 or abs(armature_bounds[5] - bone_bounds[5]) > 0.05:
+        raise RuntimeError(
+            f"Armature rest bounds do not align to the body mesh: mesh={armature_bounds}, bones={bone_bounds}"
+        )
     if stats["max_bone_influences"] > 4 or stats["weight_coverage"] != 1.0:
         raise RuntimeError("Base runtime rig does not meet the four-influence/coverage budget.")
     if stats["max_weight_sum_error"] > 1e-4:
@@ -351,6 +366,8 @@ def validate_base_scene():
         "max_bone_influences": stats["max_bone_influences"],
         "weight_coverage": stats["weight_coverage"],
         "max_weight_sum_error": stats["max_weight_sum_error"],
+        "armature_space_bounds": [round(v, 5) for v in armature_bounds],
+        "bone_rest_bounds": [round(v, 5) for v in bone_bounds],
         "dimensions_m": [round(v, 4) for v in dimensions],
         "status": scene["myriam_model_status"],
     }
