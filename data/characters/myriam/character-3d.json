@@ -19,7 +19,7 @@
       "toolCodeLicense": "GPL-3.0-or-later",
       "usage": "build-time authoring dependency only; no runtime dependency",
       "rigPreset": "default",
-      "status": "integration_test_pending"
+      "status": "verified_blender_5_3_base_generation"
     },
     "rig": {
       "preset": "default",
