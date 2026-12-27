@@ -99,6 +99,13 @@ jobs:
             "$GITHUB_WORKSPACE/Myriam_MPFB_Base.blend"
           cp "$RUNNER_TEMP/Myriam_MPFB_Base_Report.json" \
             "$GITHUB_WORKSPACE/Myriam_MPFB_Base_Report.json"
+      - name: Test lightweight MPFB runtime rig and weight budget
+        run: |
+          blender --background "$RUNNER_TEMP/Myriam_MPFB_Base.blend" \
+            --python tools/blender53/myriam_pipeline/test_game_engine_rig.py \
+            -- --report "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json"
+          cp "$RUNNER_TEMP/Myriam_Runtime_Rig_Test_Report.json" \
+            "$GITHUB_WORKSPACE/Myriam_Runtime_Rig_Test_Report.json"
       - name: Render MPFB base review views with CPU Cycles
         continue-on-error: true
         run: |
@@ -121,6 +128,7 @@ jobs:
             Myriam_Blender_5_3_Project_Scaffold.blend
             Myriam_MPFB_Base.blend
             Myriam_MPFB_Base_Report.json
+            Myriam_Runtime_Rig_Test_Report.json
             Myriam_MPFB_Base*.png
           if-no-files-found: warn
           retention-days: 14
