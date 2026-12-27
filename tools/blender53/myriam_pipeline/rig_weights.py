@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import bmesh
+import bpy
 
 
 def rig_stats(mesh, armature):
@@ -36,6 +37,51 @@ def rig_stats(mesh, armature):
         "weight_coverage": round(weighted_vertices / max(1, len(mesh.data.vertices)), 4),
         "max_bone_influences": max_influences,
         "max_weight_sum_error": round(max_weight_sum_error, 7),
+    }
+
+
+def align_armature_to_mesh(mesh, armature, mesh_world_bounds):
+    """Fit the MPFB rig rest-space height to the visible mesh while preserving mesh world transform."""
+    bone_points = [
+        coordinate
+        for bone in armature.data.bones
+        for coordinate in (bone.head_local, bone.tail_local)
+    ]
+    bone_bounds = (
+        min(point.x for point in bone_points), max(point.x for point in bone_points),
+        min(point.y for point in bone_points), max(point.y for point in bone_points),
+        min(point.z for point in bone_points), max(point.z for point in bone_points),
+    )
+    bone_height = bone_bounds[5] - bone_bounds[4]
+    mesh_height = mesh_world_bounds[5] - mesh_world_bounds[4]
+    if bone_height <= 1e-6 or mesh_height <= 1e-6:
+        raise RuntimeError("Cannot align a zero-height mesh or skeleton.")
+
+    scale = mesh_height / bone_height
+    bone_center_x = (bone_bounds[0] + bone_bounds[1]) * 0.5
+    bone_center_y = (bone_bounds[2] + bone_bounds[3]) * 0.5
+    mesh_center_x = (mesh_world_bounds[0] + mesh_world_bounds[1]) * 0.5
+    mesh_center_y = (mesh_world_bounds[2] + mesh_world_bounds[3]) * 0.5
+    translation = (
+        mesh_center_x - bone_center_x * scale,
+        mesh_center_y - bone_center_y * scale,
+        mesh_world_bounds[4] - bone_bounds[4] * scale,
+    )
+
+    original_mesh_world = mesh.matrix_world.copy()
+    armature.scale = (scale, scale, scale)
+    armature.location = translation
+    bpy.context.view_layer.update()
+    # The mesh is a child of the armature. Preserve its visible world transform
+    # so the armature modifier receives the intended mesh-to-rig relative matrix.
+    mesh.matrix_world = original_mesh_world
+    bpy.context.view_layer.update()
+
+    return {
+        "uniform_scale": round(scale, 7),
+        "translation": [round(value, 7) for value in translation],
+        "bone_bounds_before": [round(value, 7) for value in bone_bounds],
+        "mesh_world_bounds": [round(value, 7) for value in mesh_world_bounds],
     }
 
 
