@@ -32,9 +32,9 @@
     "origin": "ground-center"
   },
   "scale": {
-    "targetHeightMeters": null,
-    "status": "pending_reference_measurement",
-    "note": "Do not inherit the previous viewer's 1.57 m metadata. Establish canonical height only after measuring the approved full-body reference and locking the 3D proportions."
+    "targetHeightMeters": 1.57,
+    "status": "reference_confirmed",
+    "note": "The approved Myriam Sheltear Character Reference Sheet states 157 cm. Keep the current MPFB base mesh at its provisional native scale; apply final root scale only after horns, hair, boots, and all geometry are complete. The sheet does not explicitly define whether the 157 cm measurement includes horn tips."
   },
   "bindPose": "A_POSE",
   "requiredCollections": [
