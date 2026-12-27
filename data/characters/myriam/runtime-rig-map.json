@@ -210,6 +210,24 @@
     "fit": "align game_engine skeleton rest-height bounds to visible body mesh world-height bounds; center X/Y; preserve mesh world transform",
     "applyBeforeWeightReduction": true,
     "exportRequirement": "bake armature object transform into rest skeleton before GLB export",
-    "status": "implemented_pending_blender_5_3_revalidation"
+    "status": "verified_in_blender_5_3",
+    "lastMeasured": {
+      "uniformScale": 0.8118895,
+      "translation": [
+        0,
+        0.0268441,
+        0.6566478
+      ],
+      "meshWorldHeightMeters": 1.3425,
+      "armatureSpaceBoundsZ": [
+        -0.80879,
+        0.84481
+      ],
+      "boneRestBoundsZ": [
+        -0.80879,
+        0.84481
+      ],
+      "toleranceMeters": 0.05
+    }
   }
 }
