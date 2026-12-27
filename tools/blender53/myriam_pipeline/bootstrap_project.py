@@ -165,6 +165,8 @@ def create_project_scene():
     scene["myriam_pipeline_schema"] = 1
     scene["myriam_production_target"] = "full-3d"
     scene["myriam_authoring_version"] = "5.3.x"
+    scene["myriam_authoring_up_axis"] = "+Z"
+    scene["myriam_authoring_front_axis"] = "-Y"
     scene["myriam_model_status"] = "not_started"
     scene["myriam_reference_status"] = "awaiting_approved_reference_assignment"
     scene["myriam_note"] = (
@@ -212,6 +214,8 @@ def validate_project_scene():
         raise RuntimeError("Scene metric units are not configured.")
     if scene.get("myriam_production_target") != "full-3d":
         raise RuntimeError("Scene is not tagged as a full 3D production project.")
+    if scene.get("myriam_authoring_up_axis") != "+Z" or scene.get("myriam_authoring_front_axis") != "-Y":
+        raise RuntimeError("Blender source axes are not tagged as Z-up / -Y-front.")
     if scene.get("myriam_model_status") != "not_started":
         raise RuntimeError("Unexpected model status; scaffold must not claim a model exists.")
     return {
