@@ -299,10 +299,10 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
 def _create_swept_horn(collection, armature, name, side, garnet, gold):
     armature_points = [
         Vector((side * 0.065, 0.000, 0.818)),
-        Vector((side * 0.076, 0.035, 0.840)),
-        Vector((side * 0.090, 0.085, 0.855)),
-        Vector((side * 0.105, 0.145, 0.860)),
-        Vector((side * 0.110, 0.205, 0.850)),
+        Vector((side * 0.076, 0.030, 0.850)),
+        Vector((side * 0.090, 0.070, 0.880)),
+        Vector((side * 0.105, 0.120, 0.910)),
+        Vector((side * 0.110, 0.170, 0.920)),
     ]
     points = [_world_from_armature(armature, point) for point in armature_points]
     ring_count, radial_count = 13, 12
