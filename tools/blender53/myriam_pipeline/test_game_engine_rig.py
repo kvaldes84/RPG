@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 
 
 def _rig_stats(mesh, armature):
@@ -20,6 +21,7 @@ def _rig_stats(mesh, armature):
     }
     max_influences = 0
     weighted_vertices = 0
+    max_weight_sum_error = 0.0
     for vertex in mesh.data.vertices:
         influences = [
             item for item in vertex.groups
@@ -27,6 +29,11 @@ def _rig_stats(mesh, armature):
         ]
         max_influences = max(max_influences, len(influences))
         weighted_vertices += int(bool(influences))
+        if influences:
+            max_weight_sum_error = max(
+                max_weight_sum_error,
+                abs(sum(item.weight for item in influences) - 1.0),
+            )
     return {
         "bones": len(armature.data.bones),
         "bone_names": bone_names,
@@ -34,7 +41,61 @@ def _rig_stats(mesh, armature):
         "weighted_vertices": weighted_vertices,
         "weight_coverage": round(weighted_vertices / max(1, len(mesh.data.vertices)), 4),
         "max_bone_influences": max_influences,
+        "max_weight_sum_error": round(max_weight_sum_error, 7),
     }
+
+
+def _prune_to_four(mesh, armature):
+    """Keep each vertex's four strongest bone weights and renormalize them."""
+    bone_names = {bone.name for bone in armature.data.bones}
+    old_bone_group_indices = {
+        group.index for group in mesh.vertex_groups if group.name in bone_names
+    }
+    kept_by_vertex = {}
+    for vertex in mesh.data.vertices:
+        influences = [
+            (mesh.vertex_groups[item.group].name, item.weight)
+            for item in vertex.groups
+            if item.group in old_bone_group_indices and item.weight > 1e-5
+        ]
+        influences.sort(key=lambda item: item[1], reverse=True)
+        strongest = influences[:4]
+        total = sum(weight for _, weight in strongest)
+        if total <= 1e-8:
+            raise RuntimeError(f"Vertex {vertex.index} has no usable bone weights.")
+        kept_by_vertex[vertex.index] = [
+            (name, weight / total) for name, weight in strongest
+        ]
+
+    # Removing/recreating only bone groups preserves MPFB's non-bone helper masks.
+    for group in list(mesh.vertex_groups):
+        if group.name in bone_names:
+            mesh.vertex_groups.remove(group)
+    new_group_indices = {}
+    for bone in armature.data.bones:
+        group = mesh.vertex_groups.new(name=bone.name)
+        new_group_indices[bone.name] = group.index
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    deform_layer = bm.verts.layers.deform.verify()
+    for vertex in bm.verts:
+        deform = vertex[deform_layer]
+        for bone_name, weight in kept_by_vertex[vertex.index]:
+            deform[new_group_indices[bone_name]] = weight
+    bm.to_mesh(mesh.data)
+    bm.free()
+    mesh.data.update()
+    bpy.context.view_layer.update()
+
+    result = _rig_stats(mesh, armature)
+    if result["max_bone_influences"] > 4:
+        raise RuntimeError("Four-influence pruning failed.")
+    if result["weight_coverage"] != 1.0:
+        raise RuntimeError("Weight pruning left one or more vertices unweighted.")
+    if result["max_weight_sum_error"] > 1e-4:
+        raise RuntimeError("Pruned vertex weights are not normalized.")
+    return result
 
 
 def main(argv=None):
@@ -75,10 +136,16 @@ def main(argv=None):
     )
     if runtime_armature is None or runtime_armature.type != "ARMATURE":
         raise RuntimeError("MPFB did not create the game_engine runtime rig.")
-    report = _rig_stats(runtime_mesh, runtime_armature)
-    report["mesh_vertices"] = len(runtime_mesh.data.vertices)
-    report["mesh_faces"] = len(runtime_mesh.data.polygons)
-    report["rig_preset"] = "game_engine"
+    before = _rig_stats(runtime_mesh, runtime_armature)
+    after = _prune_to_four(runtime_mesh, runtime_armature)
+    report = {
+        "rig_preset": "game_engine",
+        "mesh_vertices": len(runtime_mesh.data.vertices),
+        "mesh_faces": len(runtime_mesh.data.polygons),
+        "before_pruning": before,
+        "after_pruning": after,
+        "runtime_influence_budget": 4,
+    }
 
     output = Path(args.report).expanduser().resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
