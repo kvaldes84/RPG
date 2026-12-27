@@ -16,7 +16,7 @@ from mathutils import Vector
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
-from rig_weights import prune_to_four, rig_stats
+from rig_weights import align_armature_to_mesh, prune_to_four, rig_stats
 
 MPFB_COMMIT = "30c159e4632ce72a6c0c6ec9650987cf432608cc"
 MPFB_VERSION = "2.0.18"
@@ -202,9 +202,6 @@ def generate_base():
         raise RuntimeError("MPFB failed to create its game_engine weighted armature.")
     armature.name = "Myriam_Armature"
     armature.data.name = "Myriam_Armature_Data"
-    rig_before_pruning = rig_stats(basemesh, armature)
-    rig_after_pruning = prune_to_four(basemesh, armature)
-
     root_collection = _collection("MYRIAM_3D")
     body_collection = _collection("01_BODY")
     rig_collection = _collection("06_RIG")
@@ -218,6 +215,16 @@ def generate_base():
     _move_to_collection(basemesh, body_collection)
     _move_to_collection(armature, rig_collection)
     armature.parent = root
+    bpy.context.view_layer.update()
+
+    # MPFB's rig rest coordinates use a pelvis-centered origin/scale. Fit that
+    # coordinate frame to the actual body mesh while preserving mesh world pose.
+    mesh_bounds_before_alignment = _world_bounds(basemesh)
+    armature_alignment = align_armature_to_mesh(
+        basemesh, armature, mesh_bounds_before_alignment
+    )
+    rig_before_pruning = rig_stats(basemesh, armature)
+    rig_after_pruning = prune_to_four(basemesh, armature)
 
     skin = _make_skin_material()
     basemesh.data.materials.clear()
@@ -259,6 +266,7 @@ def generate_base():
         "rig_preset": "game_engine",
         "rig_before_pruning": rig_before_pruning,
         "rig_after_pruning": rig_after_pruning,
+        "armature_alignment": armature_alignment,
         "bone_positions": {
             bone.name: {
                 "head_local": [round(float(value), 5) for value in bone.head_local],
