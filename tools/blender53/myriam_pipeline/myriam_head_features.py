@@ -561,6 +561,50 @@ def _mouth_smirk(collection, body, armature, mouth_material, fang_material):
         "fang": fang.name,
     }
 
+def _create_face_dot(collection, body, armature, name, armature_position, radius, material):
+    origin = _world_from_armature(armature, armature_position)
+    direction = armature.matrix_world.to_3x3() @ Vector((0, -1, 0))
+    surface, normal, _face_index = _raycast_surface(body, origin, direction)
+    center = surface + normal * 0.0012
+    right, up = _surface_frame(normal)
+    segments = 20
+    vertices = [tuple(center)]
+    for index in range(segments):
+        angle = 2.0 * math.pi * index / segments
+        point = center + right * (math.cos(angle) * radius) + up * (math.sin(angle) * radius)
+        vertices.append(tuple(point))
+    faces = [(0, index + 1, ((index + 1) % segments) + 1) for index in range(segments)]
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(material)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    _set_mesh_origin(obj, center)
+    _attach_to_bone(obj, armature, "head")
+    return obj
+
+
+def _add_face_marks(collection, body, armature, material):
+    freckles = []
+    placements = (
+        ("L_01", -0.046, 0.665), ("L_02", -0.056, 0.654), ("L_03", -0.036, 0.650),
+        ("R_01", 0.046, 0.665), ("R_02", 0.056, 0.654), ("R_03", 0.036, 0.650),
+    )
+    for suffix, x, z in placements:
+        freckles.append(
+            _create_face_dot(
+                collection, body, armature, f"Myriam_Freckle_{suffix}",
+                (x, -0.10, z), 0.00125, material
+            )
+        )
+    beauty = _create_face_dot(
+        collection, body, armature, "Myriam_LeftEye_BeautyMark",
+        (0.040, -0.10, 0.695), 0.0017, material
+    )
+    return {"freckles": [obj.name for obj in freckles], "beauty_mark": beauty.name}
+
+
 def build(output_path, report_path):
     body = bpy.data.objects.get("Myriam_Body_Base")
     armature = bpy.data.objects.get("Myriam_Armature")
@@ -595,6 +639,7 @@ def build(output_path, report_path):
     gold = _material("Myriam_Horn_Gold", (0.82, 0.48, 0.12), 0.25, 0.62)
     mouth_material = _material("Myriam_Mouth_Line", (0.16, 0.045, 0.035), 0.5)
     fang_material = _material("Myriam_Fang_Ivory", (0.98, 0.91, 0.76), 0.24)
+    face_mark_material = _material("Myriam_Face_Marks", (0.27, 0.085, 0.055), 0.62)
 
     eye_reports = []
     for bone_name in ("eye_l", "eye_r"):
@@ -617,6 +662,7 @@ def build(output_path, report_path):
     ]
     ear_result = _point_ears(body, armature)
     mouth_result = _mouth_smirk(feature_collection, body, armature, mouth_material, fang_material)
+    face_marks_result = _add_face_marks(feature_collection, body, armature, face_mark_material)
 
     scene["myriam_head_features_status"] = "3d_head_prototype"
     scene["myriam_head_features_notes"] = (
@@ -631,11 +677,12 @@ def build(output_path, report_path):
         "horns": [obj.name for obj in horns],
         "pointed_ears": ear_result,
         "mouth": mouth_result,
+        "face_marks": face_marks_result,
         "armature_transform": {
             "scale": [round(value, 7) for value in armature.scale],
             "location": [round(value, 7) for value in armature.location],
         },
-        "remaining": ["hair", "custom jaw deformation", "freckles", "beauty mark", "final face paint"],
+        "remaining": ["hair", "custom jaw deformation", "final face paint"],
     }
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
