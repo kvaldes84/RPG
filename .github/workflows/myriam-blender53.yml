@@ -41,10 +41,10 @@ jobs:
           tar -xf "$RUNNER_TEMP/blender-5.3.0.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-5.3.0-linux-x64" >> "$GITHUB_PATH"
       - name: Validate extension with Blender 5.3
-        run: blender --background --command extension validate tools/blender53/myriam_pipeline
+        run: blender --command extension validate tools/blender53/myriam_pipeline
       - name: Build installable extension with Blender 5.3
         run: |
-          blender --background --command extension build \
+          blender --command extension build \
             --source-dir tools/blender53/myriam_pipeline \
             --output-filepath "$GITHUB_WORKSPACE/Myriam_Character_Pipeline_Blender_5_3.zip"
       - name: Smoke-test add-on registration in Blender 5.3
