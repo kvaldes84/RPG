@@ -490,6 +490,7 @@ def build(output_path, report_path):
         },
         "remaining": ["hair", "custom jaw deformation", "freckles", "beauty mark", "final face paint"],
     }
+    Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(output_path).resolve()))
     print("MYRIAM_HEAD_FEATURES_REPORT", json.dumps(report, sort_keys=True))
