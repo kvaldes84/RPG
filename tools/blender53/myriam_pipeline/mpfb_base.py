@@ -171,16 +171,18 @@ def generate_base():
     scene["myriam_base_mesh_license"] = "CC0-1.0"
     scene["myriam_base_mesh_rig"] = "default"
     scene["myriam_base_mesh_targets"] = ",".join(loaded_targets)
-    scene["myriam_scale_status"] = "pending_reference_measurement"
+    scene["myriam_scale_status"] = "reference_confirmed_pending_final_geometry"
     scene["myriam_base_mesh_note"] = (
         "Technical full-3D base with MPFB topology and weights, stylized by MPFB targets. "
         "Not final sculpt, Myriam hair/clothing/accessories, textures, or game export."
     )
     root["myriam_model_status"] = "mpfb_base"
+    root["myriam_target_height_m"] = 1.57
 
     bounds = _world_bounds(basemesh)
     height = bounds[5] - bounds[4]
     scene["myriam_base_mesh_height_m"] = round(height, 4)
+    scene["myriam_target_height_m"] = 1.57
     bone_names = [bone.name for bone in armature.data.bones]
     bone_group_indices = {
         group.index for group in basemesh.vertex_groups
@@ -241,7 +243,7 @@ def validate_base_scene():
         raise RuntimeError(f"Expected full authoring rig; found {len(armature.data.bones)} bones.")
     if scene.get("myriam_base_mesh_provider") != f"MPFB {MPFB_VERSION}":
         raise RuntimeError("Base mesh provider/version metadata mismatch.")
-    if scene.get("myriam_scale_status") != "pending_reference_measurement":
+    if scene.get("myriam_scale_status") != "reference_confirmed_pending_final_geometry":
         raise RuntimeError("Canonical character scale must remain unlocked.")
     bounds = _world_bounds(basemesh)
     dimensions = (bounds[1]-bounds[0], bounds[3]-bounds[2], bounds[5]-bounds[4])
