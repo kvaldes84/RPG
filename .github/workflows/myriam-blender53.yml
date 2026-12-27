@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate legacy contract regression tests
+      - name: Validate full 3D character contract tests
         working-directory: tools/blender53/myriam_pipeline
         run: python -m unittest discover -s tests -v
       - name: Compile extension source
@@ -49,7 +49,7 @@ jobs:
             --output-filepath "$GITHUB_WORKSPACE/Myriam_Character_Pipeline_Blender_5_3.zip"
       - name: Smoke-test add-on registration in Blender 5.3
         run: |
-          blender --background --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import myriam_pipeline; myriam_pipeline.register(); assert hasattr(__import__('bpy').types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam add-on registration smoke test passed')"
+          blender --background --python-expr "import sys; from pathlib import Path; sys.path.insert(0, str(Path('tools/blender53').resolve())); import bpy; import myriam_pipeline; contract = myriam_pipeline.load_character_contract(Path.cwd()); assert contract['productionTarget'] == 'full-3d'; myriam_pipeline.register(); assert hasattr(bpy.types.Scene, 'myriam_pipeline_settings'); myriam_pipeline.unregister(); print('Myriam 3D contract and add-on registration smoke test passed')"
       - uses: actions/upload-artifact@v4
         with:
           name: Myriam-Character-Pipeline-Blender-5.3
