@@ -205,6 +205,14 @@ def generate_base():
         "vertex_group_names": [group.name for group in basemesh.vertex_groups],
         "bones": len(armature.data.bones),
         "bone_names": bone_names,
+        "bone_positions": {
+            bone.name: {
+                "head": [round(float(value), 5) for value in bone.head_local],
+                "tail": [round(float(value), 5) for value in bone.tail_local],
+                "use_deform": bool(bone.use_deform),
+            }
+            for bone in armature.data.bones
+        },
         "deform_bones": [bone.name for bone in armature.data.bones if bone.use_deform],
         "nondeform_bones": [bone.name for bone in armature.data.bones if not bone.use_deform],
         "weighted_vertices": weighted_vertices,
