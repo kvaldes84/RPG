@@ -7,7 +7,9 @@
     "application": "Blender",
     "requiredVersion": "5.3.x",
     "sourceProject": "art/characters/myriam/Myriam.blend",
-    "editableSourceIsAuthoritative": true
+    "editableSourceIsAuthoritative": true,
+    "upAxis": "+Z",
+    "frontAxis": "-Y"
   },
   "runtime": {
     "format": "glb",
@@ -147,7 +149,8 @@
     "includeShapeKeys": true,
     "includeAnimations": true,
     "excludeControlRig": true,
-    "excludeCamerasLightsAndReferences": true
+    "excludeCamerasLightsAndReferences": true,
+    "exportYUp": true
   },
   "requiredNonDeformBones": [
     "root",
