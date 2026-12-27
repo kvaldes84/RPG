@@ -1,21 +1,51 @@
-# Myriam Blender 5.3 Toolkit — Legacy Foundation
+# Myriam 3D Character Pipeline — Blender 5.3
 
-**Status: superseded for character production.** This extension foundation was built against an incorrect 2.5D cutout assumption. The project target is now a fully volumetric 3D Myriam character authored in Blender 5.3.x.
+**Production target:** fully volumetric 3D character authored in Blender 5.3.x and exported as GLB for Three.js 0.180.
 
-The existing extension code is retained temporarily as a non-destructive scene/reference-stage prototype. Its 52-layer manifest validation and 38-bone cutout-rig assumptions are legacy and must not be extended into the 3D production pipeline.
+## Current milestone
 
-The authoritative replacement specification is:
+The extension now validates the new full 3D asset contract at:
 
-- `docs/myriam/3d-character-production-architecture.md`
+`data/characters/myriam/character-3d.json`
 
-That architecture defines the full 3D modeling, retopology, UV/material, rigging, animation, validation, GLB export, and Three.js integration workflow.
+It deliberately does not consume the legacy 52-layer 2.5D art manifest or the legacy 38-bone cutout rig.
 
-## Current foundation limitations
+Current capabilities:
+- Blender 5.3.x version gate.
+- Guided project-root selection.
+- Validation of the full 3D asset contract, including Blender version, GLB runtime target, axes, source/export paths, semantic mesh groups, deform-bone requirements, material slots, animation clips, and export constraints.
+- Non-destructive UI and error reporting.
 
-- The extension has not been executed in a Blender 5.3 runtime.
-- Its current validator reads the legacy 2.5D art manifest and rig.
-- The review-stage cameras are reusable only if they remain useful for the 3D workflow.
-- It does not create a production 3D character, deformation rig, or animation.
-- Its Python-only CI is not a Blender runtime/API compatibility test.
+Not yet implemented:
+- Automated .blend project bootstrap.
+- Reference-image alignment.
+- Character geometry creation or sculpting.
+- Retopology and UV validation.
+- Material/texture tools.
+- Deform rig, skinning, facial controls, or animation.
+- GLB export and Three.js runtime validation.
 
-Do not use this package as the production character builder. The replacement toolkit must be validated and packaged by Blender 5.3 itself, and must create a real editable `.blend` project.
+These are separate production milestones. The extension must not claim that the character exists until those assets and tests exist.
+
+## Installation
+
+1. Download the inner extension ZIP built by Blender 5.3's extension command.
+2. In Blender 5.3, open **Edit → Preferences → Get Extensions → Install from Disk**.
+3. Select the extension ZIP and enable Myriam Character Pipeline.
+4. In a 3D View, press **N** and open the **Myriam** tab.
+5. Set RPG Project Folder to the local RPG repository directory.
+6. Run **Validate Full 3D Contract**.
+
+## Source and runtime contract
+
+- Editable source: `art/characters/myriam/Myriam.blend`.
+- Runtime asset: `assets/characters/myriam/myriam.glb`.
+- Blender authoring: Z-up; game runtime: Y-up, +Z forward.
+- Units: meters; origin: ground center.
+- Scale target: 1.57 m is provisional inherited viewer metadata, not yet approved for final export.
+- Bind pose: A-pose.
+- Runtime: Three.js 0.180.
+
+## Verification boundary
+
+Python unit tests validate contract data only. CI additionally uses the actual Blender 5.3 executable to validate/build the extension and smoke-test add-on registration. A passing extension test does not prove character modeling, deformation, animation, or GLB runtime quality.
