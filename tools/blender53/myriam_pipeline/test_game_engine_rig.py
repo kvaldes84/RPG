@@ -53,12 +53,15 @@ def _prune_to_four(mesh, armature):
     }
     kept_by_vertex = {}
     for vertex in mesh.data.vertices:
-        influences = [
-            (mesh.vertex_groups[item.group].name, item.weight)
-            for item in vertex.groups
-            if item.group in old_bone_group_indices and item.weight > 1e-5
-        ]
-        influences.sort(key=lambda item: item[1], reverse=True)
+        merged = {}
+        for item in vertex.groups:
+            if item.group not in old_bone_group_indices or item.weight <= 1e-5:
+                continue
+            source_name = mesh.vertex_groups[item.group].name
+            # Root is a non-deforming motion origin; fold any legacy root weight into pelvis.
+            runtime_name = "pelvis" if source_name == "Root" else source_name
+            merged[runtime_name] = merged.get(runtime_name, 0.0) + item.weight
+        influences = sorted(merged.items(), key=lambda item: item[1], reverse=True)
         strongest = influences[:4]
         total = sum(weight for _, weight in strongest)
         if total <= 1e-8:
@@ -73,6 +76,9 @@ def _prune_to_four(mesh, armature):
             mesh.vertex_groups.remove(group)
     new_group_indices = {}
     for bone in armature.data.bones:
+        if bone.name == "Root":
+            bone.use_deform = False
+            continue
         group = mesh.vertex_groups.new(name=bone.name)
         new_group_indices[bone.name] = group.index
 
@@ -95,6 +101,10 @@ def _prune_to_four(mesh, armature):
         raise RuntimeError("Weight pruning left one or more vertices unweighted.")
     if result["max_weight_sum_error"] > 1e-4:
         raise RuntimeError("Pruned vertex weights are not normalized.")
+    if "Root" in mesh.vertex_groups or armature.data.bones["Root"].use_deform:
+        raise RuntimeError("Runtime root must be non-deforming with weights transferred to pelvis.")
+    result["deform_bones"] = [bone.name for bone in armature.data.bones if bone.use_deform]
+    result["nondeform_bones"] = [bone.name for bone in armature.data.bones if not bone.use_deform]
     return result
 
 
