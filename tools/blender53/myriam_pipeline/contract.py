@@ -68,6 +68,8 @@ def validate_manifest(manifest: dict, rig: dict) -> list[str]:
     errors = []
     if not isinstance(manifest, dict):
         return ["Manifest must be a JSON object."]
+    if not isinstance(rig, dict):
+        return ["Rig must be a JSON object."]
     if manifest.get("schemaVersion") != 1:
         errors.append("Unsupported art manifest schemaVersion.")
     if manifest.get("characterId") != rig.get("characterId"):
