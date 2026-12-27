@@ -151,7 +151,7 @@ def _surface_frame(normal):
 
 def _make_almond_eye(collection, armature, bone_name, center, normal, width, height, materials):
     right, up = _surface_frame(normal)
-    sclera, iris, pupil, highlight, outline = materials
+    sclera, iris, pupil, highlight, outline, skin, brow = materials
     vertices = []
     faces = []
     u_steps, v_steps = 28, 10
@@ -224,10 +224,10 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         return obj
 
     # Large amber iris, vertical slit pupil, and restrained anime highlights.
-    iris_center = center + up * (-0.0015) + normal * 0.0025
-    make_disc(f"Myriam_{bone_name}_Iris", iris_center, 0.0105, 0.0115, iris, 0.0008)
+    iris_center = center + up * (-0.0025) + normal * 0.0020
+    make_disc(f"Myriam_{bone_name}_Iris", iris_center, 0.0095, 0.0090, iris, 0.0006)
     pupil_center = iris_center + normal * 0.001
-    make_disc(f"Myriam_{bone_name}_SlitPupil", pupil_center, 0.0020, 0.0065, pupil, 0.0006)
+    make_disc(f"Myriam_{bone_name}_SlitPupil", pupil_center, 0.0018, 0.0055, pupil, 0.0005)
     make_disc(
         f"Myriam_{bone_name}_Highlight_Main",
         iris_center + right * (-0.0045) + up * 0.006 + normal * 0.0015,
@@ -263,14 +263,46 @@ def _make_almond_eye(collection, armature, bone_name, center, normal, width, hei
         u = i / 16
         shape = math.sin(math.pi * u) ** 0.72
         x = (u - 0.5) * width
-        upper = height * 0.56 * shape - 0.004
+        upper = height * 0.56 * shape - 0.012
         lower = -height * 0.44 * shape + 0.001
         # Slightly lowered upper lid gives Myriam her half-lidded expression.
-        upper -= 0.004 * shape
-        upper_points.append(tuple(center + right * x + up * upper + normal * 0.0015))
+        upper -= 0.008 * shape
+        upper_points.append(tuple(center + right * x + up * upper + normal * 0.0025))
         lower_points.append(tuple(center + right * x + up * lower + normal * 0.0010))
-    curve_line(f"Myriam_{bone_name}_UpperLiner", upper_points, outline, 0.0016)
-    curve_line(f"Myriam_{bone_name}_LowerLid", lower_points, outline, 0.0007)
+    # A skin-toned upper lid overlaps the sclera and iris to create a half-lidded expression.
+    lid_vertices = []
+    lid_faces = []
+    for iu in range(29):
+        u = iu / 28
+        shape = math.sin(math.pi * u) ** 0.72
+        x = (u - 0.5) * width
+        top = height * 0.56 * shape + 0.001
+        bottom = top - 0.012 * shape
+        for z in (bottom, top):
+            lid_vertices.append(tuple(center + right * x + up * z + normal * 0.0025))
+    for iu in range(28):
+        a = iu * 2
+        lid_faces.append((a, a + 2, a + 3, a + 1))
+    lid_mesh = bpy.data.meshes.new(f"{bone_name}_UpperLid_Mesh")
+    lid_mesh.from_pydata(lid_vertices, [], lid_faces)
+    lid_mesh.materials.append(skin)
+    lid_mesh.update()
+    lid_obj = bpy.data.objects.new(f"Myriam_{bone_name}_UpperLid", lid_mesh)
+    collection.objects.link(lid_obj)
+    _set_mesh_origin(lid_obj, center)
+    _attach_to_bone(lid_obj, armature, "head")
+
+    curve_line(f"Myriam_{bone_name}_UpperLiner", upper_points, outline, 0.0018)
+    curve_line(f"Myriam_{bone_name}_LowerLid", lower_points, outline, 0.0006)
+
+    brow_points = []
+    for i in range(13):
+        u = i / 12
+        shape = math.sin(math.pi * u)
+        x = (u - 0.5) * width * 0.88
+        z = height * 0.83 + 0.004 * shape + 0.002 * (u - 0.5)
+        brow_points.append(tuple(center + right * x + up * z + normal * 0.0015))
+    curve_line(f"Myriam_{bone_name}_Brow", brow_points, brow, 0.0015)
 
     # Two outer lashes, shaped as tapered triangular ribbons.
     lash_objects = []
