@@ -19,9 +19,9 @@
     "origin": "ground-center"
   },
   "scale": {
-    "targetHeightMeters": 1.57,
-    "status": "provisional",
-    "note": "157 cm is inherited from the earlier viewer metadata and must be confirmed against the approved character reference before final export."
+    "targetHeightMeters": null,
+    "status": "pending_reference_measurement",
+    "note": "Do not inherit the previous viewer's 1.57 m metadata. Establish canonical height only after measuring the approved full-body reference and locking the 3D proportions."
   },
   "bindPose": "A_POSE",
   "requiredCollections": [
@@ -79,8 +79,6 @@
     "ankle_r",
     "foot_r",
     "toe_r",
-    "eye_l",
-    "eye_r",
     "tail_01",
     "tail_02",
     "tail_03",
@@ -151,5 +149,20 @@
     "includeAnimations": true,
     "excludeControlRig": true,
     "excludeCamerasLightsAndReferences": true
-  }
+  },
+  "requiredNonDeformBones": [
+    "eye_l",
+    "eye_r"
+  ],
+  "requiredFacialShapeKeys": [
+    "Blink_L",
+    "Blink_R",
+    "Blink_Both",
+    "Smirk",
+    "Smile",
+    "Frown",
+    "Mouth_Open",
+    "Brow_Raise_L",
+    "Brow_Raise_R"
+  ]
 }
