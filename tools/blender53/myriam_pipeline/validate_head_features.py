@@ -8,6 +8,27 @@ from pathlib import Path
 import bpy
 
 
+def world_bounds(obj):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        used = {
+            index for polygon in mesh.polygons for index in polygon.vertices
+        }
+        points = [
+            evaluated.matrix_world @ mesh.vertices[index].co
+            for index in (used or set(range(len(mesh.vertices))))
+        ]
+    finally:
+        evaluated.to_mesh_clear()
+    return [
+        min(point.x for point in points), max(point.x for point in points),
+        min(point.y for point in points), max(point.y for point in points),
+        min(point.z for point in points), max(point.z for point in points),
+    ]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
@@ -43,6 +64,7 @@ def main(argv=None):
         "Myriam_Smirk": "head",
         "Myriam_Small_Fang": "head",
     }
+    feature_bounds = {}
     for object_name, bone_name in expected_parent.items():
         obj = bpy.data.objects.get(object_name)
         if obj is None:
@@ -55,6 +77,14 @@ def main(argv=None):
             raise RuntimeError(f"{object_name} is missing its {bone_name} attachment weights.")
         if not any(mod.type == "ARMATURE" and mod.object == armature for mod in obj.modifiers):
             raise RuntimeError(f"{object_name} is missing its armature attachment modifier.")
+        bounds = world_bounds(obj)
+        feature_bounds[object_name] = [round(value, 5) for value in bounds]
+        if "eye_" in object_name and (bounds[4] < 1.15 or bounds[5] > 1.36):
+            raise RuntimeError(f"{object_name} is not positioned on the face: {bounds}.")
+        if "Horn_" in object_name and (bounds[4] < 1.20 or bounds[5] > 1.50):
+            raise RuntimeError(f"{object_name} is not positioned on the head: {bounds}.")
+        if object_name in {"Myriam_Smirk", "Myriam_Small_Fang"} and (bounds[4] < 1.05 or bounds[5] > 1.30):
+            raise RuntimeError(f"{object_name} is not positioned on the lower face: {bounds}.")
 
     if not any(mod.type == "ARMATURE" and mod.object == armature for mod in body.modifiers):
         raise RuntimeError("Base body lost its armature modifier.")
@@ -66,6 +96,7 @@ def main(argv=None):
         "pointed_ear_shape_key": ear_key.name,
         "head_feature_objects": sorted(expected_parent),
         "head_feature_object_count": len(expected_parent),
+        "head_feature_world_bounds": feature_bounds,
         "jaw_deformation": "pending",
         "hair": "pending",
         "face_paint": "pending",
