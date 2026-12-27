@@ -49,9 +49,16 @@ def _set_curve_origin(obj, anchor_world):
     anchor = Vector(anchor_world)
     for spline in obj.data.splines:
         for point in spline.points:
-            point.co.xyz -= anchor
+            point.co = (
+                point.co.x - anchor.x,
+                point.co.y - anchor.y,
+                point.co.z - anchor.z,
+                point.co.w,
+            )
         for point in spline.bezier_points:
             point.co -= anchor
+            point.handle_left -= anchor
+            point.handle_right -= anchor
     obj.location = anchor
 
 
@@ -309,6 +316,13 @@ def _create_swept_horn(collection, armature, name, side, garnet, gold):
             d = (ring + 1) * radial_count + radial
             faces.append((a, b, c, d))
             material_ids.append(1 if ring >= int(ring_count * 0.80) else 0)
+    tip_index = len(vertices)
+    vertices.append(tuple(points[-1]))
+    for radial in range(radial_count):
+        faces.append(((ring_count - 1) * radial_count + radial,
+                      (ring_count - 1) * radial_count + ((radial + 1) % radial_count),
+                      tip_index))
+        material_ids.append(1)
     mesh = bpy.data.meshes.new(f"{name}_Mesh")
     mesh.from_pydata(vertices, [], faces)
     mesh.materials.append(garnet)
